@@ -68,11 +68,7 @@
       letter-spacing: -0.2px;
     }
 
-    .date-badge {
-      margin-top: 6px;
-      font-size: 13px;
-      color: var(--muted);
-    }
+    .date-badge { margin-top: 6px; font-size: 13px; color: var(--muted); }
 
     .sync-bar {
       margin-top: 12px;
@@ -89,20 +85,8 @@
       flex-wrap: wrap;
     }
 
-    .sync-status {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-weight: 600;
-    }
-
-    .dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--green);
-      display: inline-block;
-    }
+    .sync-status { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); display: inline-block; }
 
     .sync-btn {
       border: 1px solid var(--border);
@@ -172,12 +156,7 @@
       box-shadow: 0 0 0 3px rgba(200, 30, 58, 0.12);
     }
 
-    input[readonly] {
-      background: var(--soft);
-      color: var(--slate);
-      font-weight: 700;
-    }
-
+    input[readonly] { background: var(--soft); color: var(--slate); font-weight: 700; }
     .num-input { direction: ltr; text-align: left; font-weight: 600; }
 
     .row { display: flex; gap: 10px; }
@@ -204,12 +183,24 @@
       padding: 0;
     }
 
+    .weight-note {
+      margin-top: 6px;
+      background: #eefaf5;
+      border: 1px solid #bce8d7;
+      color: #145c4b;
+      border-radius: 12px;
+      padding: 9px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.5;
+    }
+
     .price-box {
       background: linear-gradient(145deg, #fff5f7, #ffecee);
       border: 1.5px solid #f5c2ca;
       padding: 16px;
       border-radius: 18px;
-      margin: 18px 0 12px;
+      margin: 16px 0 12px;
       text-align: center;
     }
 
@@ -226,13 +217,7 @@
     }
 
     .price-box .label { font-size: 13px; color: var(--muted); font-weight: 700; }
-
-    .price-box .total {
-      font-size: 28px;
-      font-weight: 800;
-      color: var(--primary);
-      margin-top: 4px;
-    }
+    .price-box .total { font-size: 28px; font-weight: 800; color: var(--primary); margin-top: 4px; }
 
     .btn {
       width: 100%;
@@ -253,12 +238,7 @@
     .btn:disabled { background: #a8a2a3; box-shadow: none; cursor: not-allowed; }
     .btn-red { background: linear-gradient(135deg, var(--primary), var(--primary-dark)); box-shadow: 0 6px 16px rgba(200, 30, 58, 0.22); }
     .btn-dark { background: linear-gradient(135deg, var(--slate), #182730); box-shadow: 0 6px 16px rgba(38, 59, 71, 0.2); }
-    .btn-outline {
-      background: #fff;
-      color: var(--slate);
-      border: 1.5px solid var(--slate);
-      box-shadow: none;
-    }
+    .btn-outline { background: #fff; color: var(--slate); border: 1.5px solid var(--slate); box-shadow: none; }
 
     .hidden { display: none; }
 
@@ -271,21 +251,46 @@
       font-size: 14px;
       min-height: 20px;
     }
-
     .msg:empty { display: none; }
 
-    .price-edit-row {
+    .saved-receipt {
+      margin-top: 14px;
+      background: #f2fbf7;
+      border: 1.5px solid #9bd8c0;
+      border-radius: 16px;
+      padding: 13px 14px;
+      color: #134e40;
+    }
+    .saved-receipt-head {
       display: flex;
-      gap: 8px;
+      justify-content: space-between;
       align-items: center;
-      margin-bottom: 9px;
+      font-weight: 800;
+      font-size: 14px;
+      margin-bottom: 6px;
+    }
+    .saved-receipt-line {
+      font-size: 13px;
+      line-height: 1.65;
+      background: #fff;
+      border: 1px dashed #b9e4d3;
+      border-radius: 10px;
+      padding: 8px 10px;
+      word-break: break-word;
+    }
+    .copy-mini {
+      border: 1px solid #86cbb0;
+      background: #fff;
+      color: #134e40;
+      border-radius: 8px;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
     }
 
-    .price-edit-row input, .price-edit-row select {
-      padding: 9px 10px;
-      font-size: 14px;
-      border-radius: 11px;
-    }
+    .price-edit-row { display: flex; gap: 8px; align-items: center; margin-bottom: 9px; }
+    .price-edit-row input, .price-edit-row select { padding: 9px 10px; font-size: 14px; border-radius: 11px; }
 
     .card {
       border: 1px solid var(--border);
@@ -305,7 +310,6 @@
     }
 
     .custody-list { margin-top: 12px; font-size: 13px; }
-
     .custody-item {
       display: flex;
       justify-content: space-between;
@@ -317,14 +321,61 @@
       border: 1px solid var(--border);
       margin-bottom: 7px;
     }
+    .custody-total { font-weight: 800; color: var(--primary); text-align: left; margin-top: 8px; font-size: 14px; }
 
-    .custody-total {
-      font-weight: 800;
-      color: var(--primary);
-      text-align: left;
-      margin-top: 8px;
-      font-size: 14px;
+    /* Pop-up Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(24, 15, 18, 0.55);
+      backdrop-filter: blur(3px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 999;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.18s ease;
     }
+    .modal-backdrop.show { opacity: 1; pointer-events: auto; }
+    .modal-card {
+      width: 100%;
+      max-width: 420px;
+      background: #fff;
+      border-radius: 22px;
+      border: 1px solid var(--border);
+      box-shadow: 0 22px 50px rgba(24, 15, 18, 0.25);
+      padding: 20px 18px;
+      transform: translateY(12px) scale(0.97);
+      transition: transform 0.2s ease;
+    }
+    .modal-backdrop.show .modal-card { transform: translateY(0) scale(1); }
+    .modal-badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+    .modal-badge.ok { background: #e8f7f2; color: #166854; }
+    .modal-badge.err { background: #fdecef; color: #9e142b; }
+    .modal-title { margin: 0 0 8px; font-size: 19px; color: var(--slate); }
+    .modal-body { font-size: 14px; color: var(--muted); line-height: 1.7; }
+    .modal-row {
+      background: var(--soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-top: 10px;
+      font-size: 13px;
+      color: var(--text);
+      font-weight: 700;
+      line-height: 1.65;
+    }
+    .modal-actions { display: flex; gap: 8px; margin-top: 16px; }
+    .modal-actions .btn { margin-top: 0; padding: 12px; font-size: 14px; }
 
     @media (max-width: 480px) {
       body { padding: 10px; }
@@ -388,6 +439,8 @@
       </div>
     </div>
 
+    <div class="weight-note hidden" id="localSortNote"></div>
+
     <label>ملاحظات / خصم (اختياري)</label>
     <input type="text" id="notes" placeholder="مثال: خصم 2 برنيكة تالفة">
 
@@ -399,6 +452,14 @@
 
     <button type="button" class="btn" id="submitBtn" onclick="submitEntry()">حفظ العملية</button>
     <div class="msg" id="driverMsg"></div>
+
+    <div class="saved-receipt hidden" id="savedReceiptBox">
+      <div class="saved-receipt-head">
+        <span>✅ تم الحفظ 100% — شكل السطر المسجل:</span>
+        <button type="button" class="copy-mini" onclick="copyLastReceipt()">نسخ</button>
+      </div>
+      <div class="saved-receipt-line" id="savedReceiptLine"></div>
+    </div>
   </div>
 
   <!-- صفحة Admin -->
@@ -445,6 +506,19 @@
   </div>
 </div>
 
+<!-- Pop-up Modal -->
+<div class="modal-backdrop" id="popupModal" onclick="closePopupOnBackdrop(event)">
+  <div class="modal-card">
+    <div class="modal-badge ok" id="popupBadge">تم الحفظ</div>
+    <h3 class="modal-title" id="popupTitle">تأكيد العملية</h3>
+    <div class="modal-body" id="popupBody"></div>
+    <div class="modal-row hidden" id="popupRow"></div>
+    <div class="modal-actions">
+      <button type="button" class="btn" id="popupOkBtn" onclick="closePopup()">تمام، فهمت</button>
+    </div>
+  </div>
+</div>
+
 <script>
   const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx55RqvSSkvvH-ex4vvEeGkX9ek69FCKmNPUWOMckedUWREHVK1vVRJx2RRez8-sGvu/exec";
   const DRIVER_PREFS_KEY = "strawberry_driver_prefs_v1";
@@ -452,11 +526,77 @@
   let pricesData = [];
   let lastSubmitFingerprint = "";
   let lastSubmitTime = 0;
+  let lastSavedReceiptText = "";
 
   const today = new Date().toLocaleDateString('ar-EG', {
     weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
   });
   document.getElementById('todayDate').innerText = today;
+
+  function isLocalOrSortType(typeName) {
+    const t = String(typeName || '').trim();
+    return t.includes('محلي') || t.includes('فرزة');
+  }
+
+  function calcEffectiveQty(typeName, rawQty) {
+    const q = Number(rawQty) || 0;
+    if (isLocalOrSortType(typeName)) {
+      return {
+        isLocalOrSort: true,
+        boxes: q,
+        grossKg: q * 16,
+        deductionKg: q * 2,
+        netKg: q * 14,
+        billableQty: q * 14
+      };
+    }
+    return {
+      isLocalOrSort: false,
+      boxes: q,
+      grossKg: q,
+      deductionKg: 0,
+      netKg: q,
+      billableQty: q
+    };
+  }
+
+  function openPopup({ type = 'ok', title, body, rowText = '', okText = 'تمام، فهمت' }) {
+    const badge = document.getElementById('popupBadge');
+    badge.className = 'modal-badge ' + (type === 'err' ? 'err' : 'ok');
+    badge.innerText = type === 'err' ? 'تنبيه' : 'تم الحفظ 100%';
+    document.getElementById('popupTitle').innerText = title;
+    document.getElementById('popupBody').innerText = body;
+    const rowEl = document.getElementById('popupRow');
+    if (rowText) {
+      rowEl.innerText = rowText;
+      rowEl.classList.remove('hidden');
+    } else {
+      rowEl.classList.add('hidden');
+    }
+    const okBtn = document.getElementById('popupOkBtn');
+    okBtn.innerText = okText;
+    okBtn.className = 'btn ' + (type === 'err' ? 'btn-red' : '');
+    document.getElementById('popupModal').classList.add('show');
+  }
+
+  function closePopup() {
+    document.getElementById('popupModal').classList.remove('show');
+  }
+
+  function closePopupOnBackdrop(e) {
+    if (e.target.id === 'popupModal') closePopup();
+  }
+
+  function copyLastReceipt() {
+    if (!lastSavedReceiptText) return;
+    navigator.clipboard?.writeText(lastSavedReceiptText).catch(() => {});
+    openPopup({
+      type: 'ok',
+      title: 'تم النسخ',
+      body: 'اتنسخ سطر العملية الأخيرة تقدر تبعته واتساب لأي حد.',
+      rowText: lastSavedReceiptText
+    });
+  }
 
   function setMsg(el, text, type = 'info') {
     el.innerText = text;
@@ -588,11 +728,25 @@
     const idx = document.getElementById('typeSelect').value;
     if (!pricesData[idx]) return;
     const item = pricesData[idx];
-    document.getElementById('unitPrice').value = item.price;
-    document.getElementById('qtyLabel').innerText = `الكمية (${item.unit})`;
     const qty = parseFloat(normalizeNumber(document.getElementById('qty').value)) || 0;
-    const total = (qty * item.price).toFixed(2);
-    document.getElementById('qtyPreview').innerText = `الكمية: ${qty} ${item.unit}`;
+    const calc = calcEffectiveQty(item.type, qty);
+    const noteEl = document.getElementById('localSortNote');
+
+    document.getElementById('unitPrice').value = item.price;
+
+    if (calc.isLocalOrSort) {
+      document.getElementById('qtyLabel').innerText = 'عدد البرانيك (البرنيكة 16 كجم ← خصم 2 كجم ← صافي 14 كجم)';
+      noteEl.classList.remove('hidden');
+      noteEl.innerText = `حساب ${item.type}: ${calc.boxes} برنيكة × 16 = ${calc.grossKg} كجم قائم | خصم ${calc.deductionKg} كجم | الصافي للحساب = ${calc.netKg} كجم`;
+      document.getElementById('qtyPreview').innerText = `${calc.boxes} برنيكة (صافي ${calc.netKg} كجم)`;
+    } else {
+      document.getElementById('qtyLabel').innerText = `الكمية (${item.unit})`;
+      noteEl.classList.add('hidden');
+      noteEl.innerText = '';
+      document.getElementById('qtyPreview').innerText = `الكمية: ${qty} ${item.unit}`;
+    }
+
+    const total = (calc.billableQty * item.price).toFixed(2);
     document.getElementById('totalDisplay').innerText = `${total} جنيه`;
   }
 
@@ -607,22 +761,30 @@
 
     if (!driverName || !carNumber || !farmerName || !qty || qty <= 0 || !pricesData[idx]) {
       setMsg(msg, 'من فضلك املأ جميع البيانات والكمية بشكل صحيح.', 'err');
+      openPopup({ type: 'err', title: 'بيانات ناقصة', body: 'من فضلك املأ اسم السواق، العربية، الفلاح، والكمية بشكل صحيح.' });
       return;
     }
 
     const item = pricesData[idx];
-    const total = Number((qty * item.price).toFixed(2));
+    const calc = calcEffectiveQty(item.type, qty);
+    const total = Number((calc.billableQty * item.price).toFixed(2));
     const fingerprint = `${driverName}|${carNumber}|${farmerName}|${item.type}|${qty}|${notes}`;
     const now = Date.now();
 
     if (fingerprint === lastSubmitFingerprint && (now - lastSubmitTime) < 15000) {
       setMsg(msg, '⚠️ تم إرسال هذه الفاتورة بالفعل منذ لحظات لتجنب التكرار.', 'err');
+      openPopup({ type: 'err', title: 'تنبيه تكرار', body: 'تم إرسال هذه الفاتورة بالفعل منذ ثوانٍ.' });
       return;
     }
 
+    const weightSummaryNote = calc.isLocalOrSort
+      ? `برنيكة:${calc.boxes} | قائم:${calc.grossKg} | خصم:${calc.deductionKg} | صافي:${calc.netKg}`
+      : '';
+    const mergedNotes = [weightSummaryNote, notes].filter(Boolean).join(' | ');
+
     const btn = document.getElementById('submitBtn');
     btn.disabled = true;
-    setMsg(msg, 'جاري الحفظ...', 'info');
+    setMsg(msg, 'جاري الحفظ في الشيت...', 'info');
 
     try {
       const res = await fetch(SCRIPT_URL, {
@@ -631,29 +793,49 @@
           action: 'addEntry',
           driverName, carNumber, farmerName,
           type: item.type,
-          unit: item.unit,
-          qty,
+          unit: calc.isLocalOrSort ? 'كجم صافي' : item.unit,
+          qty: calc.billableQty,
           price: item.price,
           total,
-          notes
+          notes: mergedNotes
         })
       });
       const data = await res.json();
       if (data.status === 'success') {
         lastSubmitFingerprint = fingerprint;
         lastSubmitTime = Date.now();
-        setMsg(msg, '✅ ' + data.message, 'ok');
+
+        const timeStr = new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
+        const qtyPart = calc.isLocalOrSort
+          ? `${calc.boxes} برنيكة (صافي ${calc.netKg} كجم)`
+          : `${qty} ${item.unit}`;
+        const rowText = `${timeStr} | ${driverName} (${carNumber}) | فلاح: ${farmerName} | ${item.type} | ${qtyPart} | إجمالي: ${total} جنيه${notes ? ' | ' + notes : ''}`;
+
+        lastSavedReceiptText = rowText;
+        document.getElementById('savedReceiptLine').innerText = rowText;
+        document.getElementById('savedReceiptBox').classList.remove('hidden');
+
+        setMsg(msg, '✅ تم الحفظ 100% — السطر اتسجل في الشيت.', 'ok');
+        openPopup({
+          type: 'ok',
+          title: 'العملية اتحفظت بنجاح',
+          body: 'تقدر تطمّن السواق إن السطر وصل للشيت بالبيانات دي:',
+          rowText
+        });
+
         document.getElementById('farmerName').value = '';
         document.getElementById('qty').value = '';
         document.getElementById('notes').value = '';
         updateCalculation();
-        setTimeout(() => { btn.disabled = false; }, 2500);
+        setTimeout(() => { btn.disabled = false; }, 2000);
         return;
       } else {
         setMsg(msg, '❌ ' + data.message, 'err');
+        openPopup({ type: 'err', title: 'لم يتم الحفظ', body: data.message || 'حصل خطأ أثناء الحفظ.' });
       }
     } catch (e) {
       setMsg(msg, '❌ حدث خطأ في الاتصال.', 'err');
+      openPopup({ type: 'err', title: 'مشكلة اتصال', body: 'تعذر الوصول للسيرفر، جرّب تضغط حفظ تاني.' });
     }
     btn.disabled = false;
   }
@@ -680,7 +862,10 @@
       });
       const data = await res.json();
       setMsg(msg, data.message, data.status === 'success' ? 'ok' : 'err');
-      if (data.status === 'success') await loadPrices();
+      if (data.status === 'success') {
+        await loadPrices();
+        openPopup({ type: 'ok', title: 'تم تحديث الأسعار', body: data.message });
+      }
     } catch (e) {
       setMsg(msg, '❌ حدث خطأ في الاتصال.', 'err');
     }
@@ -715,6 +900,7 @@
         document.getElementById('custodyAmount').value = '';
         document.getElementById('custodyNote').value = '';
         await loadTodayCustody();
+        openPopup({ type: 'ok', title: 'تم تسجيل العهدة', body: `${driverName} — ${amount} جنيه` });
       }
     } catch (e) {
       setMsg(msg, '❌ حدث خطأ في الاتصال.', 'err');
@@ -767,6 +953,9 @@
       });
       const data = await res.json();
       setMsg(msg, data.message, data.status === 'success' ? 'ok' : 'err');
+      if (data.status === 'success') {
+        openPopup({ type: 'ok', title: 'تم إرسال التقرير', body: data.message });
+      }
     } catch (e) {
       setMsg(msg, '❌ حدث خطأ في الاتصال.', 'err');
     }
