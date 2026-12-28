@@ -17,11 +17,7 @@
     .header { text-align: center; padding-bottom: 14px; border-bottom: 1px solid var(--border); }
     .brand-pill { display: inline-flex; align-items: center; gap: 6px; background: var(--accent-bg); color: var(--primary); border: 1px solid #f7cbd2; padding: 4px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; margin-bottom: 8px; }
     h2 { margin: 0; font-size: 24px; color: var(--primary); }
-    .owner-credit {
-      margin-top: 9px; display: inline-flex; align-items: center; gap: 9px;
-      padding: 5px 14px 5px 6px; border-radius: 999px; background: var(--soft);
-      border: 1px solid var(--border); font-size: 13px; font-weight: 700; color: var(--slate);
-    }
+    .owner-credit { margin-top: 9px; display: inline-flex; align-items: center; gap: 9px; padding: 5px 14px 5px 6px; border-radius: 999px; background: var(--soft); border: 1px solid var(--border); font-size: 13px; font-weight: 700; color: var(--slate); }
     .owner-avatar { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; border: 1.5px solid var(--primary); background: #fff; flex-shrink: 0; }
     .owner-text { display: flex; flex-direction: column; align-items: flex-start; line-height: 1.25; }
     .owner-name { font-size: 13px; font-weight: 800; color: var(--slate); }
@@ -146,11 +142,12 @@
     <button type="button" class="btn" id="submitBtn" onclick="submitEntry()">حفظ العملية</button>
     <div class="msg" id="driverMsg"></div>
 
-    <div class="card">
+    <!-- كارت تنزيل البرانيك للفلاح -->
+    <div class="card" id="basketDropCard">
       <h4>عهدة البرانيك للفلاح (تنزيل فوارغ)</h4>
       <div class="row">
         <div><label>اسم الفلاح</label><input type="text" id="dropFarmerName" list="farmersDatalist" placeholder="اكتب اسم الفلاح"></div>
-        <div><label>عدد البرانيك المنزلة</label><input type="text" inputmode="decimal" class="num-input" id="dropBasketsQty" placeholder="100" oninput="handleDecimalInput(this)"></div>
+        <div><label>عدد البرانيك المنزلة</label><input type="text" inputmode="decimal" class="num-input" id="dropBasketsQty" placeholder="120" oninput="handleDecimalInput(this)"></div>
       </div>
       <button type="button" class="btn btn-outline" id="dropBasketBtn" onclick="submitBasketDrop()">تسجيل تنزيل البرانيك</button>
       <div class="custody-list" id="driverFarmerBalance"></div>
@@ -231,7 +228,7 @@
   </div>
 </div>
 
-<!-- Pop-up دخول Admin (إجباري قبل فتح التبويب) -->
+<!-- Pop-up دخول Admin (إجباري قبل فتح الصفحة) -->
 <div class="modal-backdrop" id="adminAuthModal" onclick="closeAuthOnBackdrop(event)">
   <div class="modal-card">
     <div class="modal-badge err">دخول محمي</div>
@@ -242,7 +239,7 @@
     <div class="msg" id="authMsg"></div>
     <div class="modal-actions">
       <button type="button" class="btn btn-red" id="unlockAdminBtn" onclick="unlockAdmin()">دخول</button>
-      <button type="button" class="btn btn-outline" onclick="closeAdminAuth()">إلغاء</button>
+      <button type="button" class="btn btn-outline" onclick="cancelAdminAuth()">إلغاء</button>
     </div>
   </div>
 </div>
@@ -287,7 +284,7 @@
   function calcEffectiveQty(typeName, rawQty) {
     const q = Number(rawQty) || 0;
     if (isLocalOrSortType(typeName)) {
-      return { mode: 'baskets_14kg', baskets: q, netKg: q * 14, billableQty: q * 14, unitText: 'كجم صافي' };
+      return { mode: 'baskets_14kg', baskets: q, netKg: q * 14, billableQty: q * 14, unitText: 'كيلو' };
     }
     if (isCartonType(typeName)) {
       return { mode: 'cartons', cartons: q, netKg: 0, billableQty: q, unitText: 'كرتونة' };
@@ -345,15 +342,23 @@
     setTimeout(() => document.getElementById('authPinInput').focus(), 80);
   }
 
-  function closeAdminAuth() {
+  function cancelAdminAuth() {
     document.getElementById('adminAuthModal').classList.remove('show');
-    if (!adminPinVerified) switchTab('driver');
+    if (!adminPinVerified) showDriverTabOnly();
   }
-  function closeAuthOnBackdrop(e) { if (e.target.id === 'adminAuthModal') closeAdminAuth(); }
+
+  function closeAuthOnBackdrop(e) { if (e.target.id === 'adminAuthModal') cancelAdminAuth(); }
 
   function lockAdmin() {
     adminPinVerified = '';
-    switchTab('driver');
+    showDriverTabOnly();
+  }
+
+  function showDriverTabOnly() {
+    document.getElementById('driverTab').classList.remove('hidden');
+    document.getElementById('adminTab').classList.add('hidden');
+    document.getElementById('tabDriverBtn').classList.add('active');
+    document.getElementById('tabAdminBtn').classList.remove('active');
   }
 
   async function unlockAdmin() {
@@ -372,7 +377,10 @@
       if (data.status === 'success') {
         adminPinVerified = pin;
         document.getElementById('adminAuthModal').classList.remove('show');
-        switchTab('admin');
+        document.getElementById('driverTab').classList.add('hidden');
+        document.getElementById('adminTab').classList.remove('hidden');
+        document.getElementById('tabDriverBtn').classList.remove('active');
+        document.getElementById('tabAdminBtn').classList.add('active');
         if (Array.isArray(data.items)) {
           const box = document.getElementById('custodyList');
           box.innerHTML = data.items.length
@@ -723,7 +731,7 @@
   async function loadDriverCounters() {
     const box = document.getElementById('driverCountersBox');
     const msg = document.getElementById('adminMsg');
-    if (!adminPinVerified) { switchTab('driver'); return; }
+    if (!adminPinVerified) { showDriverTabOnly(); return; }
     try {
       const res = await fetch(SCRIPT_URL, {
         method: 'POST',
@@ -847,15 +855,11 @@
   }
 
   function switchTab(tab) {
-    if (tab === 'admin' && !adminPinVerified) {
+    if (tab === 'admin') {
       handleAdminTabClick();
       return;
     }
-    document.getElementById('driverTab').classList.toggle('hidden', tab !== 'driver');
-    document.getElementById('adminTab').classList.toggle('hidden', tab !== 'admin');
-    document.getElementById('tabDriverBtn').classList.toggle('active', tab === 'driver');
-    document.getElementById('tabAdminBtn').classList.toggle('active', tab === 'admin');
-    if (tab === 'admin') loadDriverCounters();
+    showDriverTabOnly();
   }
 
   loadDriverPrefs();
