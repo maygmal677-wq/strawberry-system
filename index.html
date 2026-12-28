@@ -17,8 +17,28 @@
     .header { text-align: center; padding-bottom: 14px; border-bottom: 1px solid var(--border); }
     .brand-pill { display: inline-flex; align-items: center; gap: 6px; background: var(--accent-bg); color: var(--primary); border: 1px solid #f7cbd2; padding: 4px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; margin-bottom: 8px; }
     h2 { margin: 0; font-size: 24px; color: var(--primary); }
-    .owner-credit { margin-top: 9px; display: inline-flex; align-items: center; gap: 9px; padding: 5px 14px 5px 6px; border-radius: 999px; background: var(--soft); border: 1px solid var(--border); font-size: 13px; font-weight: 700; color: var(--slate); }
-    .owner-avatar { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; border: 1.5px solid var(--primary); background: #fff; flex-shrink: 0; }
+    .owner-credit {
+      margin-top: 9px;
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 5px 14px 5px 6px;
+      border-radius: 999px;
+      background: var(--soft);
+      border: 1px solid var(--border);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--slate);
+    }
+    .owner-avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 1.5px solid var(--primary);
+      background: #fff;
+      flex-shrink: 0;
+    }
     .owner-text { display: flex; flex-direction: column; align-items: flex-start; line-height: 1.25; }
     .owner-name { font-size: 13px; font-weight: 800; color: var(--slate); }
     .owner-sub { font-size: 11px; color: var(--muted); direction: ltr; }
@@ -142,12 +162,11 @@
     <button type="button" class="btn" id="submitBtn" onclick="submitEntry()">حفظ العملية</button>
     <div class="msg" id="driverMsg"></div>
 
-    <!-- كارت تنزيل البرانيك للفلاح -->
-    <div class="card" id="basketDropCard">
+    <div class="card">
       <h4>عهدة البرانيك للفلاح (تنزيل فوارغ)</h4>
       <div class="row">
         <div><label>اسم الفلاح</label><input type="text" id="dropFarmerName" list="farmersDatalist" placeholder="اكتب اسم الفلاح"></div>
-        <div><label>عدد البرانيك المنزلة</label><input type="text" inputmode="decimal" class="num-input" id="dropBasketsQty" placeholder="120" oninput="handleDecimalInput(this)"></div>
+        <div><label>عدد البرانيك المنزلة</label><input type="text" inputmode="decimal" class="num-input" id="dropBasketsQty" placeholder="100" oninput="handleDecimalInput(this)"></div>
       </div>
       <button type="button" class="btn btn-outline" id="dropBasketBtn" onclick="submitBasketDrop()">تسجيل تنزيل البرانيك</button>
       <div class="custody-list" id="driverFarmerBalance"></div>
@@ -205,14 +224,6 @@
       <button type="button" class="btn btn-dark" id="sendReportBtn" onclick="sendExcelNow()">إرسال شيت إكسل اليوم للجيميل الآن</button>
     </div>
 
-    <div class="card">
-      <h4>بدء فترة / أسبوع جديد</h4>
-      <div style="font-size:12px;color:var(--muted);line-height:1.6;">
-        بيأرشف البيانات القديمة ويفرّغ العمليات والعهد والبرانيك عشان تبدأ من جديد (الأسعار بتفضل ثابتة).
-      </div>
-      <button type="button" class="btn btn-red" id="resetPeriodBtn" onclick="confirmResetPeriod()">أرشفة ومسح القديم وبدء من جديد</button>
-    </div>
-
     <div class="msg" id="adminMsg"></div>
   </div>
 </div>
@@ -228,18 +239,18 @@
   </div>
 </div>
 
-<!-- Pop-up دخول Admin (إجباري قبل فتح الصفحة) -->
+<!-- Pop-up دخول Admin -->
 <div class="modal-backdrop" id="adminAuthModal" onclick="closeAuthOnBackdrop(event)">
   <div class="modal-card">
     <div class="modal-badge err">دخول محمي</div>
     <h3 class="modal-title">الرقم السري لـ Admin</h3>
-    <div class="modal-body">اكتب الرقم السري أولاً لفتح صفحة الأدمن.</div>
+    <div class="modal-body">اكتب الرقم السري لفتح صفحة الأدمن.</div>
     <label style="margin-top:10px;">الرقم السري</label>
     <input type="password" id="authPinInput" placeholder="أدخل الرقم السري" onkeydown="if(event.key==='Enter') unlockAdmin()">
     <div class="msg" id="authMsg"></div>
     <div class="modal-actions">
       <button type="button" class="btn btn-red" id="unlockAdminBtn" onclick="unlockAdmin()">دخول</button>
-      <button type="button" class="btn btn-outline" onclick="cancelAdminAuth()">إلغاء</button>
+      <button type="button" class="btn btn-outline" onclick="closeAdminAuth()">إلغاء</button>
     </div>
   </div>
 </div>
@@ -255,7 +266,6 @@
   let lastSubmitTime = 0;
   let lastSavedReceiptText = "";
   let adminPinVerified = "";
-  let popupConfirmHandler = null;
 
   document.getElementById('todayDate').innerText = new Date().toLocaleDateString('ar-EG', {
     weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
@@ -284,7 +294,7 @@
   function calcEffectiveQty(typeName, rawQty) {
     const q = Number(rawQty) || 0;
     if (isLocalOrSortType(typeName)) {
-      return { mode: 'baskets_14kg', baskets: q, netKg: q * 14, billableQty: q * 14, unitText: 'كيلو' };
+      return { mode: 'baskets_14kg', baskets: q, netKg: q * 14, billableQty: q * 14, unitText: 'كجم صافي' };
     }
     if (isCartonType(typeName)) {
       return { mode: 'cartons', cartons: q, netKg: 0, billableQty: q, unitText: 'كرتونة' };
@@ -296,7 +306,9 @@
     try {
       const arr = JSON.parse(localStorage.getItem(FARMERS_CACHE_KEY) || "[]");
       return Array.isArray(arr) ? arr : [];
-    } catch (_) { return []; }
+    } catch (_) {
+      return [];
+    }
   }
 
   function saveFarmerSuggestion(name) {
@@ -318,8 +330,10 @@
       const matches = q ? list.filter(n => n.includes(q)) : list;
       dl.innerHTML = matches.slice(0, 25).map(n => `<option value="${n.replace(/"/g, "&quot;")}"></option>`).join("");
     }
+
     if (chips) {
-      chips.innerHTML = list.slice(0, 4).map(n =>
+      const quick = list.slice(0, 4);
+      chips.innerHTML = quick.map(n =>
         `<button type="button" class="sync-btn" style="padding:4px 9px;font-size:11px;" onclick="pickFarmer('${n.replace(/'/g, "\\'")}')">${n}</button>`
       ).join("");
     }
@@ -336,29 +350,22 @@
   }
 
   function handleAdminTabClick() {
+    if (adminPinVerified) {
+      switchTab('admin');
+      return;
+    }
     document.getElementById('authPinInput').value = '';
     document.getElementById('authMsg').innerText = '';
     document.getElementById('adminAuthModal').classList.add('show');
     setTimeout(() => document.getElementById('authPinInput').focus(), 80);
   }
 
-  function cancelAdminAuth() {
-    document.getElementById('adminAuthModal').classList.remove('show');
-    if (!adminPinVerified) showDriverTabOnly();
-  }
-
-  function closeAuthOnBackdrop(e) { if (e.target.id === 'adminAuthModal') cancelAdminAuth(); }
+  function closeAdminAuth() { document.getElementById('adminAuthModal').classList.remove('show'); }
+  function closeAuthOnBackdrop(e) { if (e.target.id === 'adminAuthModal') closeAdminAuth(); }
 
   function lockAdmin() {
     adminPinVerified = '';
-    showDriverTabOnly();
-  }
-
-  function showDriverTabOnly() {
-    document.getElementById('driverTab').classList.remove('hidden');
-    document.getElementById('adminTab').classList.add('hidden');
-    document.getElementById('tabDriverBtn').classList.add('active');
-    document.getElementById('tabAdminBtn').classList.remove('active');
+    switchTab('driver');
   }
 
   async function unlockAdmin() {
@@ -376,11 +383,8 @@
       const data = await res.json();
       if (data.status === 'success') {
         adminPinVerified = pin;
-        document.getElementById('adminAuthModal').classList.remove('show');
-        document.getElementById('driverTab').classList.add('hidden');
-        document.getElementById('adminTab').classList.remove('hidden');
-        document.getElementById('tabDriverBtn').classList.remove('active');
-        document.getElementById('tabAdminBtn').classList.add('active');
+        closeAdminAuth();
+        switchTab('admin');
         if (Array.isArray(data.items)) {
           const box = document.getElementById('custodyList');
           box.innerHTML = data.items.length
@@ -389,18 +393,15 @@
         }
         loadDriverCounters();
       } else {
-        adminPinVerified = '';
         setMsg(authMsg, data.message || 'الرقم السري غير صحيح.', 'err');
       }
     } catch (e) {
-      adminPinVerified = '';
       setMsg(authMsg, 'تعذر التحقق من الاتصال.', 'err');
     }
     btn.disabled = false;
   }
 
-  function openPopup({ type = 'ok', title, body, rowText = '', okText = 'تمام، فهمت', onConfirm = null }) {
-    popupConfirmHandler = typeof onConfirm === 'function' ? onConfirm : null;
+  function openPopup({ type = 'ok', title, body, rowText = '', okText = 'تمام، فهمت' }) {
     const badge = document.getElementById('popupBadge');
     badge.className = 'modal-badge ' + (type === 'err' ? 'err' : 'ok');
     badge.innerText = type === 'err' ? 'تنبيه' : 'تمام، اتسجلت';
@@ -414,20 +415,8 @@
     okBtn.className = 'btn ' + (type === 'err' ? 'btn-red' : '');
     document.getElementById('popupModal').classList.add('show');
   }
-
-  async function handlePopupOk() {
-    const fn = popupConfirmHandler;
-    popupConfirmHandler = null;
-    closePopup();
-    if (fn) await fn();
-  }
-
-  function closePopup() {
-    popupConfirmHandler = null;
-    document.getElementById('popupModal').classList.remove('show');
-  }
+  function closePopup() { document.getElementById('popupModal').classList.remove('show'); }
   function closePopupOnBackdrop(e) { if (e.target.id === 'popupModal') closePopup(); }
-  document.getElementById('popupOkBtn').onclick = handlePopupOk;
 
   function copyLastReceipt() {
     if (!lastSavedReceiptText) return;
@@ -665,7 +654,9 @@
         setMsg(msg, '❌ ' + data.message, 'err');
         openPopup({ type: 'err', title: 'لم يتم الحفظ', body: data.message || 'حصل خطأ أثناء الحفظ.' });
       }
-    } catch (e) { setMsg(msg, '❌ حدث خطأ في الاتصال.', 'err'); }
+    } catch (e) {
+      setMsg(msg, '❌ حدث خطأ في الاتصال.', 'err');
+    }
     btn.disabled = false;
   }
 
@@ -708,7 +699,9 @@
       } else {
         setMsg(msg, '❌ ' + (data.message || 'تعذر التسجيل.'), 'err');
       }
-    } catch (e) { setMsg(msg, '❌ حدث خطأ في الاتصال.', 'err'); }
+    } catch (e) {
+      setMsg(msg, '❌ حدث خطأ في الاتصال.', 'err');
+    }
     btn.disabled = false;
   }
 
@@ -731,23 +724,31 @@
   async function loadDriverCounters() {
     const box = document.getElementById('driverCountersBox');
     const msg = document.getElementById('adminMsg');
-    if (!adminPinVerified) { showDriverTabOnly(); return; }
+    if (!adminPinVerified) { handleAdminTabClick(); return; }
     try {
       const res = await fetch(SCRIPT_URL, {
         method: 'POST',
         body: JSON.stringify({ action: 'getDriverCounters', pin: adminPinVerified })
       });
       const data = await res.json();
-      if (data.status !== 'success') { setMsg(msg, data.message || 'تعذر تحميل السجل.', 'err'); return; }
+      if (data.status !== 'success') {
+        setMsg(msg, data.message || 'تعذر تحميل السجل.', 'err');
+        return;
+      }
       const drivers = data.drivers || [];
-      if (!drivers.length) { box.innerHTML = '<div style="color:#6e6265;margin-top:6px;">لا توجد بيانات في السجل بعد.</div>'; return; }
+      if (!drivers.length) {
+        box.innerHTML = '<div style="color:#6e6265;margin-top:6px;">لا توجد بيانات في السجل بعد.</div>';
+        return;
+      }
       box.innerHTML = drivers.map(d =>
         `<div class="custody-item">
           <span><strong>${d.driverName}</strong> (${d.carNumber || '—'})<br><small style="color:#6e6265;">نزل: ${d.dropped} | سلم: ${d.returned}</small></span>
           <strong>باقي: ${d.remaining}</strong>
         </div>`
       ).join('');
-    } catch (e) { setMsg(msg, '❌ تعذر جلب عدادات السجل.', 'err'); }
+    } catch (e) {
+      setMsg(msg, '❌ تعذر جلب عدادات السجل.', 'err');
+    }
   }
 
   async function savePrices() {
@@ -821,45 +822,16 @@
     btn.disabled = false;
   }
 
-  function confirmResetPeriod() {
-    if (!adminPinVerified) { handleAdminTabClick(); return; }
-    openPopup({
-      type: 'err',
-      title: 'تأكيد بدء أسبوع جديد',
-      body: 'سيتم حفظ نسخة أرشيف ثم مسح العمليات والعهد والبرانيك القديمة (الأسعار ستبقى ثابتة). هل أنت متأكد؟',
-      okText: 'نعم، أرشف وابدأ من جديد',
-      onConfirm: resetPeriodNow
-    });
-  }
-
-  async function resetPeriodNow() {
-    const msg = document.getElementById('adminMsg');
-    const btn = document.getElementById('resetPeriodBtn');
-    btn.disabled = true;
-    setMsg(msg, 'جاري الأرشفة وتصفير الشيت...', 'info');
-    try {
-      const res = await fetch(SCRIPT_URL, {
-        method: 'POST',
-        body: JSON.stringify({ action: 'resetPeriod', pin: adminPinVerified })
-      });
-      const data = await res.json();
-      setMsg(msg, data.message || 'تم البدء من جديد.', data.status === 'success' ? 'ok' : 'err');
-      if (data.status === 'success') {
-        document.getElementById('custodyList').innerHTML = '';
-        document.getElementById('driverCountersBox').innerHTML = '';
-        document.getElementById('driverFarmerBalance').innerHTML = '';
-        openPopup({ type: 'ok', title: 'تم البدء من جديد', body: data.message || 'تمت الأرشفة وتفريغ البيانات القديمة.' });
-      }
-    } catch (e) { setMsg(msg, '❌ حدث خطأ في الاتصال.', 'err'); }
-    btn.disabled = false;
-  }
-
   function switchTab(tab) {
-    if (tab === 'admin') {
+    if (tab === 'admin' && !adminPinVerified) {
       handleAdminTabClick();
       return;
     }
-    showDriverTabOnly();
+    document.getElementById('driverTab').classList.toggle('hidden', tab !== 'driver');
+    document.getElementById('adminTab').classList.toggle('hidden', tab !== 'admin');
+    document.getElementById('tabDriverBtn').classList.toggle('active', tab === 'driver');
+    document.getElementById('tabAdminBtn').classList.toggle('active', tab === 'admin');
+    if (tab === 'admin') loadDriverCounters();
   }
 
   loadDriverPrefs();
