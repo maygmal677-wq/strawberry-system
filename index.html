@@ -146,7 +146,7 @@
       </div>
       <div>
         <label>اسم الفلاح / المزارع</label>
-        <input type="text" id="farmerName" list="farmersDatalist" placeholder="اكتب اسم المزارع" oninput="filterFarmerSuggestions()">
+        <input type="text" id="farmerName" list="farmersDatalist" placeholder="اكتب اسم المزارع" oninput="onFarmerNameInput('entry')" onchange="onFarmerNameInput('entry')">
       </div>
     </div>
     <datalist id="farmersDatalist"></datalist>
@@ -189,7 +189,7 @@
         </div>
         <div>
           <label>اسم الفلاح</label>
-          <input type="text" id="dropFarmerName" list="farmersDatalist" placeholder="اكتب اسم الفلاح">
+          <input type="text" id="dropFarmerName" list="farmersDatalist" placeholder="اكتب اسم الفلاح" oninput="onFarmerNameInput('drop')" onchange="onFarmerNameInput('drop')">
         </div>
       </div>
       <label>عدد البرانيك المنزلة</label>
@@ -336,7 +336,13 @@
   });
 
   function normText(v) {
-    return String(v || '').trim().replace(/\s+/g, ' ').toLowerCase();
+    return String(v || '')
+      .trim()
+      .replace(/\s+/g, ' ')
+      .replace(/[أإآ]/g, 'ا')
+      .replace(/ى/g, 'ي')
+      .replace(/ة/g, 'ه')
+      .toLowerCase();
   }
 
   function loadCachedAllowedDrivers() {
@@ -466,14 +472,34 @@
     try { return JSON.parse(localStorage.getItem(PHONE_MAP_KEY) || '{}'); } catch (_) { return {}; }
   }
 
+  function findPhoneByName(name) {
+    const target = normText(name);
+    if (!target) return '';
+
+    const cached = getSavedFarmers();
+    for (const item of cached) {
+      if (typeof item === 'object' && item && normText(item.name) === target && item.phone) {
+        return cleanPhone(item.phone);
+      }
+    }
+
+    const map = getPhoneMap();
+    for (const [phone, savedName] of Object.entries(map)) {
+      if (normText(savedName) === target) return cleanPhone(phone);
+    }
+    return '';
+  }
+
   function savePhoneFarmer(phone, name) {
     const p = cleanPhone(phone);
     const n = String(name || '').trim();
-    if (!p || !n) return;
+    if (!n) return;
     const map = getPhoneMap();
-    map[p] = n;
-    localStorage.setItem(PHONE_MAP_KEY, JSON.stringify(map));
-    saveFarmerSuggestion(n);
+    if (p) {
+      map[p] = n;
+      localStorage.setItem(PHONE_MAP_KEY, JSON.stringify(map));
+    }
+    saveFarmerSuggestion(n, p);
   }
 
   async function lookupFarmerByPhone(target) {
@@ -538,39 +564,91 @@
     } catch (_) { return []; }
   }
 
-  function saveFarmerSuggestion(name) {
+  function saveFarmerSuggestion(name, phone = '') {
     const clean = String(name || "").trim();
     if (!clean || clean.length < 2) return;
-    const current = getSavedFarmers().filter(n => n !== clean);
-    current.unshift(clean);
+    const p = cleanPhone(phone) || findPhoneByName(clean);
+    const current = getSavedFarmers().filter(item => normText(typeof item === 'string' ? item : item.name) !== normText(clean));
+    current.unshift({ name: clean, phone: p });
     localStorage.setItem(FARMERS_CACHE_KEY, JSON.stringify(current.slice(0, 80)));
     renderFarmerSuggestions();
   }
 
+  function syncFarmersFromServer(serverFarmers) {
+    if (!Array.isArray(serverFarmers)) return;
+    const map = getPhoneMap();
+    const existing = getSavedFarmers().map(item =>
+      typeof item === 'string' ? { name: item, phone: findPhoneByName(item) } : { name: item.name, phone: cleanPhone(item.phone) }
+    );
+    const mergedMap = new Map();
+
+    existing.forEach(item => {
+      if (item.name) mergedMap.set(normText(item.name), { name: item.name, phone: item.phone || '' });
+    });
+
+    serverFarmers.forEach(f => {
+      const name = String((f && f.farmerName) || '').trim();
+      const phone = cleanPhone((f && f.farmerPhone) || '');
+      if (!name) return;
+      if (phone) map[phone] = name;
+      const prev = mergedMap.get(normText(name));
+      mergedMap.set(normText(name), { name, phone: phone || (prev && prev.phone) || '' });
+    });
+
+    localStorage.setItem(PHONE_MAP_KEY, JSON.stringify(map));
+    localStorage.setItem(FARMERS_CACHE_KEY, JSON.stringify(Array.from(mergedMap.values()).slice(0, 80)));
+    renderFarmerSuggestions();
+  }
+
   function renderFarmerSuggestions(filterText = "") {
-    const q = String(filterText || "").trim();
-    const list = getSavedFarmers();
+    const q = normText(filterText);
+    const list = getSavedFarmers().map(item =>
+      typeof item === 'string' ? { name: item, phone: findPhoneByName(item) } : { name: item.name, phone: cleanPhone(item.phone) || findPhoneByName(item.name) }
+    );
     const dl = document.getElementById("farmersDatalist");
     const chips = document.getElementById("farmerChips");
 
     if (dl) {
-      const matches = q ? list.filter(n => n.includes(q)) : list;
-      dl.innerHTML = matches.slice(0, 25).map(n => `<option value="${n.replace(/"/g, "&quot;")}"></option>`).join("");
+      const matches = q ? list.filter(item => normText(item.name).includes(q) || (item.phone && item.phone.includes(q))) : list;
+      dl.innerHTML = matches.slice(0, 25).map(item => `<option value="${item.name.replace(/"/g, "&quot;")}"></option>`).join("");
     }
     if (chips) {
-      chips.innerHTML = list.slice(0, 4).map(n =>
-        `<button type="button" class="sync-btn" style="padding:4px 9px;font-size:11px;" onclick="pickFarmer('${n.replace(/'/g, "\\'")}')">${n}</button>`
+      chips.innerHTML = list.slice(0, 5).map(item =>
+        `<button type="button" class="sync-btn" style="padding:4px 9px;font-size:11px;" onclick="pickFarmer('${item.name.replace(/'/g, "\\'")}', '${item.phone || ''}')">${item.name}</button>`
       ).join("");
     }
   }
 
-  function pickFarmer(name) {
+  function pickFarmer(name, phone = '') {
+    const resolvedPhone = cleanPhone(phone) || findPhoneByName(name);
     document.getElementById("farmerName").value = name;
     document.getElementById("dropFarmerName").value = name;
+    if (resolvedPhone) {
+      document.getElementById("farmerPhone").value = resolvedPhone;
+      document.getElementById("dropFarmerPhone").value = resolvedPhone;
+      savePhoneFarmer(resolvedPhone, name);
+      refreshFarmerBalance(name, resolvedPhone);
+    }
   }
 
-  function filterFarmerSuggestions() {
-    renderFarmerSuggestions(document.getElementById("farmerName").value);
+  function onFarmerNameInput(source = 'entry') {
+    const isDrop = source === 'drop';
+    const nameInput = document.getElementById(isDrop ? 'dropFarmerName' : 'farmerName');
+    const phoneInput = document.getElementById(isDrop ? 'dropFarmerPhone' : 'farmerPhone');
+    const otherNameInput = document.getElementById(isDrop ? 'farmerName' : 'dropFarmerName');
+    const otherPhoneInput = document.getElementById(isDrop ? 'farmerPhone' : 'dropFarmerPhone');
+    const name = nameInput.value.trim();
+
+    renderFarmerSuggestions(name);
+    const phone = findPhoneByName(name);
+    if (phone) {
+      phoneInput.value = phone;
+      if (!otherNameInput.value.trim() || normText(otherNameInput.value) === normText(name)) {
+        otherNameInput.value = name;
+        otherPhoneInput.value = phone;
+      }
+      refreshFarmerBalance(name, phone);
+    }
   }
 
   function switchTab(tab) {
@@ -772,6 +850,9 @@
         if (Array.isArray(data.drivers)) {
           saveCachedAllowedDrivers(data.drivers);
         }
+        if (Array.isArray(data.farmers)) {
+          syncFarmersFromServer(data.farmers);
+        }
         if (data.adminName) {
           document.getElementById('adminTabTitle').firstElementChild.textContent = 'Admin — ' + data.adminName;
         }
@@ -859,8 +940,8 @@
   async function submitEntry() {
     const driverName = document.getElementById('driverName').value.trim();
     const carNumber = document.getElementById('carNumber').value.trim();
-    const farmerPhone = cleanPhone(document.getElementById('farmerPhone').value);
     const farmerName = document.getElementById('farmerName').value.trim();
+    const farmerPhone = cleanPhone(document.getElementById('farmerPhone').value) || findPhoneByName(farmerName);
     const qty = parseFloat(normalizeNumber(document.getElementById('qty').value));
     const notes = document.getElementById('notes').value.trim();
     const idx = document.getElementById('typeSelect').value;
@@ -918,14 +999,15 @@
       const data = await res.json();
       if (data.status === 'success') {
         const finalFarmer = data.farmerName || farmerName;
-        savePhoneFarmer(farmerPhone, finalFarmer);
+        const finalPhone = cleanPhone(data.farmerPhone || farmerPhone);
+        savePhoneFarmer(finalPhone, finalFarmer);
         lastSubmitFingerprint = fingerprint;
         lastSubmitTime = Date.now();
         const timeStr = new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
         const qtyPart = calc.mode === 'baskets_14kg'
           ? `${calc.baskets} برنيكة (${calc.netKg} كجم)`
           : `${qty} كرتونة`;
-        const rowText = `${timeStr} | ${driverName} (${carNumber}) | فلاح: ${finalFarmer}${farmerPhone ? ' - ' + farmerPhone : ''} | ${item.type} | ${qtyPart} | المجموع الكلي: ${total} جنيه${notes ? ' | ' + notes : ''}`;
+        const rowText = `${timeStr} | ${driverName} (${carNumber}) | فلاح: ${finalFarmer}${finalPhone ? ' - ' + finalPhone : ''} | ${item.type} | ${qtyPart} | المجموع الكلي: ${total} جنيه${notes ? ' | ' + notes : ''}`;
 
         lastSavedReceiptText = rowText;
         document.getElementById('savedReceiptLine').innerText = rowText;
@@ -938,7 +1020,7 @@
         document.getElementById('qty').value = '';
         document.getElementById('notes').value = '';
         updateCalculation();
-        await refreshFarmerBalance(finalFarmer, farmerPhone);
+        await refreshFarmerBalance(finalFarmer, finalPhone);
         setTimeout(() => { btn.disabled = false; }, 2000);
         return;
       } else {
@@ -952,8 +1034,8 @@
   async function submitBasketDrop() {
     const driverName = document.getElementById('driverName').value.trim();
     const carNumber = document.getElementById('carNumber').value.trim();
-    const farmerPhone = cleanPhone(document.getElementById('dropFarmerPhone').value);
     const farmerName = document.getElementById('dropFarmerName').value.trim();
+    const farmerPhone = cleanPhone(document.getElementById('dropFarmerPhone').value) || findPhoneByName(farmerName);
     const droppedBaskets = parseFloat(normalizeNumber(document.getElementById('dropBasketsQty').value));
     const msg = document.getElementById('driverMsg');
 
@@ -983,7 +1065,8 @@
       const data = await res.json();
       if (data.status === 'success') {
         const finalFarmer = data.farmerName || farmerName;
-        savePhoneFarmer(farmerPhone, finalFarmer);
+        const finalPhone = cleanPhone(data.farmerPhone || farmerPhone);
+        savePhoneFarmer(finalPhone, finalFarmer);
         document.getElementById('dropBasketsQty').value = '';
         setMsg(msg, '✅ تمام، اتسجلت.', 'ok');
         openPopup({
@@ -991,7 +1074,7 @@
           title: 'تمام، اتسجلت.',
           body: `تم تسجيل تنزيل ${droppedBaskets} برنيكة للفلاح ${finalFarmer} بواسطة ${driverName} (${carNumber}).`
         });
-        await refreshFarmerBalance(finalFarmer, farmerPhone);
+        await refreshFarmerBalance(finalFarmer, finalPhone);
       } else {
         setMsg(msg, '❌ ' + (data.message || 'تعذر التسجيل.'), 'err');
       }
