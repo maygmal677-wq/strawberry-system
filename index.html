@@ -17,7 +17,32 @@
     .header { text-align: center; padding-bottom: 14px; border-bottom: 1px solid var(--border); }
     .brand-pill { display: inline-flex; align-items: center; gap: 6px; background: var(--accent-bg); color: var(--primary); border: 1px solid #f7cbd2; padding: 4px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; margin-bottom: 8px; }
     h2 { margin: 0; font-size: 24px; color: var(--primary); }
-    .date-badge { margin-top: 6px; font-size: 13px; color: var(--muted); }
+    .owner-credit {
+      margin-top: 9px;
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 5px 14px 5px 6px;
+      border-radius: 999px;
+      background: var(--soft);
+      border: 1px solid var(--border);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--slate);
+    }
+    .owner-avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 1.5px solid var(--primary);
+      background: #fff;
+      flex-shrink: 0;
+    }
+    .owner-text { display: flex; flex-direction: column; align-items: flex-start; line-height: 1.25; }
+    .owner-name { font-size: 13px; font-weight: 800; color: var(--slate); }
+    .owner-sub { font-size: 11px; color: var(--muted); direction: ltr; }
+    .date-badge { margin-top: 7px; font-size: 13px; color: var(--muted); }
     .sync-bar { margin-top: 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px; background: var(--soft); border: 1px solid var(--border); border-radius: 14px; padding: 8px 12px; font-size: 12px; color: var(--muted); flex-wrap: wrap; }
     .sync-status { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
     .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); display: inline-block; }
@@ -78,6 +103,13 @@
   <div class="header">
     <div class="brand-pill">🍓 إدارة عمليات اللم والعهد</div>
     <h2>نظام لم الفراولة</h2>
+    <div class="owner-credit">
+      <img src="owner.jpg" alt="أستاذ علي عبد اللطيف" class="owner-avatar" onerror="this.style.display='none'">
+      <div class="owner-text">
+        <span class="owner-name">أستاذ علي عبد اللطيف</span>
+        <span class="owner-sub">By Ahmed Saber</span>
+      </div>
+    </div>
     <div class="date-badge" id="todayDate"></div>
     <div class="sync-bar">
       <div class="sync-status"><span class="dot" id="syncDot"></span><span id="lastUpdatedText">جاري مزامنة الأسعار...</span></div>
