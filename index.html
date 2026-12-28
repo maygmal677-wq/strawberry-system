@@ -130,7 +130,9 @@
     <div class="driver-meta"><span id="savedDriverStatus"></span><button type="button" class="link-btn" onclick="clearDriverPrefs()">تغيير السواق / العربية</button></div>
 
     <label>اسم الفلاح / المزارع</label>
-    <input type="text" id="farmerName" placeholder="اكتب اسم المزارع">
+    <input type="text" id="farmerName" list="farmersDatalist" placeholder="اكتب اسم المزارع" oninput="filterFarmerSuggestions()">
+    <datalist id="farmersDatalist"></datalist>
+    <div class="driver-meta" id="farmerChips" style="justify-content:flex-start;gap:6px;flex-wrap:wrap;"></div>
 
     <label>النوع</label>
     <select id="typeSelect" onchange="updateCalculation()"></select>
@@ -159,6 +161,16 @@
 
     <button type="button" class="btn" id="submitBtn" onclick="submitEntry()">حفظ العملية</button>
     <div class="msg" id="driverMsg"></div>
+
+    <div class="card">
+      <h4>عهدة البرانيك للفلاح (تنزيل فوارغ)</h4>
+      <div class="row">
+        <div><label>اسم الفلاح</label><input type="text" id="dropFarmerName" list="farmersDatalist" placeholder="اكتب اسم الفلاح"></div>
+        <div><label>عدد البرانيك المنزلة</label><input type="text" inputmode="decimal" class="num-input" id="dropBasketsQty" placeholder="100" oninput="handleDecimalInput(this)"></div>
+      </div>
+      <button type="button" class="btn btn-outline" id="dropBasketBtn" onclick="submitBasketDrop()">تسجيل تنزيل البرانيك</button>
+      <div class="custody-list" id="driverFarmerBalance"></div>
+    </div>
 
     <div class="saved-receipt hidden" id="savedReceiptBox">
       <div class="saved-receipt-head">
@@ -198,10 +210,26 @@
     </div>
 
     <div class="card">
+      <h4>
+        <span>السجل (عدادات السواقين)</span>
+        <button type="button" class="sync-btn" onclick="loadDriverCounters()">تحديث السجل</button>
+      </h4>
+      <div id="driverCountersBox" class="custody-list"></div>
+    </div>
+
+    <div class="card">
       <h4>تقرير نهاية اليوم</h4>
       <label>بريد إرسال شيت الإكسل (اختياري)</label>
       <input type="email" id="reportEmail" placeholder="يُترك فارغاً لاستخدام الإيميل الافتراضي">
       <button type="button" class="btn btn-dark" id="sendReportBtn" onclick="sendExcelNow()">إرسال شيت إكسل اليوم للجيميل الآن</button>
+    </div>
+
+    <div class="card">
+      <h4>بدء فترة / أسبوع جديد</h4>
+      <div style="font-size:12px;color:var(--muted);line-height:1.6;">
+        بيأرشف البيانات القديمة ويفرّغ العمليات والعهد والبرانيك عشان تبدأ من جديد (الأسعار بتفضل ثابتة).
+      </div>
+      <button type="button" class="btn btn-red" id="resetPeriodBtn" onclick="confirmResetPeriod()">أرشفة ومسح القديم وبدء من جديد</button>
     </div>
 
     <div class="msg" id="adminMsg"></div>
@@ -238,6 +266,7 @@
 <script>
   const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx55RqvSSkvvH-ex4vvEeGkX9ek69FCKmNPUWOMckedUWREHVK1vVRJx2RRez8-sGvu/exec";
   const DRIVER_PREFS_KEY = "strawberry_driver_prefs_v1";
+  const FARMERS_CACHE_KEY = "strawberry_farmers_v1";
   const CARTON_TYPES = ["أوروبي", "عراقي", "عربي محسن"];
 
   let pricesData = [];
@@ -245,6 +274,7 @@
   let lastSubmitTime = 0;
   let lastSavedReceiptText = "";
   let adminPinVerified = "";
+  let popupConfirmHandler = null;
 
   document.getElementById('todayDate').innerText = new Date().toLocaleDateString('ar-EG', {
     weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
@@ -279,6 +309,53 @@
       return { mode: 'cartons', cartons: q, netKg: 0, billableQty: q, unitText: 'كرتونة' };
     }
     return { mode: 'direct', billableQty: q, unitText: 'كرتونة' };
+  }
+
+  function getSavedFarmers() {
+    try {
+      const arr = JSON.parse(localStorage.getItem(FARMERS_CACHE_KEY) || "[]");
+      return Array.isArray(arr) ? arr : [];
+    } catch (_) {
+      return [];
+    }
+  }
+
+  function saveFarmerSuggestion(name) {
+    const clean = String(name || "").trim();
+    if (!clean || clean.length < 2) return;
+    const current = getSavedFarmers().filter(n => n !== clean);
+    current.unshift(clean);
+    localStorage.setItem(FARMERS_CACHE_KEY, JSON.stringify(current.slice(0, 80)));
+    renderFarmerSuggestions();
+  }
+
+  function renderFarmerSuggestions(filterText = "") {
+    const q = String(filterText || "").trim();
+    const list = getSavedFarmers();
+    const dl = document.getElementById("farmersDatalist");
+    const chips = document.getElementById("farmerChips");
+
+    if (dl) {
+      const matches = q ? list.filter(n => n.includes(q)) : list;
+      dl.innerHTML = matches.slice(0, 25).map(n => `<option value="${n.replace(/"/g, "&quot;")}"></option>`).join("");
+    }
+
+    if (chips) {
+      const quick = list.slice(0, 4);
+      chips.innerHTML = quick.map(n =>
+        `<button type="button" class="sync-btn" style="padding:4px 9px;font-size:11px;" onclick="pickFarmer('${n.replace(/'/g, "\\'")}')">${n}</button>`
+      ).join("");
+    }
+  }
+
+  function pickFarmer(name) {
+    document.getElementById("farmerName").value = name;
+    const dropInput = document.getElementById("dropFarmerName");
+    if (dropInput) dropInput.value = name;
+  }
+
+  function filterFarmerSuggestions() {
+    renderFarmerSuggestions(document.getElementById("farmerName").value);
   }
 
   function handleAdminTabClick() {
@@ -323,6 +400,7 @@
             ? data.items.map(it => `<div class="custody-item"><span>${it.driverName} ${it.note ? '(' + it.note + ')' : ''}</span><strong>${it.amount} جنيه</strong></div>`).join('') + `<div class="custody-total">إجمالي العهد اليوم: ${data.total} جنيه</div>`
             : '<div style="color:#6e6265;margin-top:6px;">لا توجد عهد مسجلة اليوم.</div>';
         }
+        loadDriverCounters();
       } else {
         setMsg(authMsg, data.message || 'الرقم السري غير صحيح.', 'err');
       }
@@ -332,7 +410,8 @@
     btn.disabled = false;
   }
 
-  function openPopup({ type = 'ok', title, body, rowText = '', okText = 'تمام، فهمت' }) {
+  function openPopup({ type = 'ok', title, body, rowText = '', okText = 'تمام، فهمت', onConfirm = null }) {
+    popupConfirmHandler = typeof onConfirm === 'function' ? onConfirm : null;
     const badge = document.getElementById('popupBadge');
     badge.className = 'modal-badge ' + (type === 'err' ? 'err' : 'ok');
     badge.innerText = type === 'err' ? 'تنبيه' : 'تمام، اتسجلت';
@@ -346,8 +425,21 @@
     okBtn.className = 'btn ' + (type === 'err' ? 'btn-red' : '');
     document.getElementById('popupModal').classList.add('show');
   }
-  function closePopup() { document.getElementById('popupModal').classList.remove('show'); }
+
+  async function handlePopupOk() {
+    const fn = popupConfirmHandler;
+    popupConfirmHandler = null;
+    closePopup();
+    if (fn) await fn();
+  }
+
+  function closePopup() {
+    popupConfirmHandler = null;
+    document.getElementById('popupModal').classList.remove('show');
+  }
   function closePopupOnBackdrop(e) { if (e.target.id === 'popupModal') closePopup(); }
+
+  document.getElementById('popupOkBtn').onclick = handlePopupOk;
 
   function copyLastReceipt() {
     if (!lastSavedReceiptText) return;
@@ -559,6 +651,7 @@
       });
       const data = await res.json();
       if (data.status === 'success') {
+        saveFarmerSuggestion(farmerName);
         lastSubmitFingerprint = fingerprint;
         lastSubmitTime = Date.now();
         const timeStr = new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
@@ -577,6 +670,7 @@
         document.getElementById('qty').value = '';
         document.getElementById('notes').value = '';
         updateCalculation();
+        await refreshFarmerBalance(farmerName);
         setTimeout(() => { btn.disabled = false; }, 2000);
         return;
       } else {
@@ -587,6 +681,97 @@
       setMsg(msg, '❌ حدث خطأ في الاتصال.', 'err');
     }
     btn.disabled = false;
+  }
+
+  async function submitBasketDrop() {
+    const driverName = document.getElementById('driverName').value.trim();
+    const carNumber = document.getElementById('carNumber').value.trim();
+    const farmerName = document.getElementById('dropFarmerName').value.trim();
+    const droppedBaskets = parseFloat(normalizeNumber(document.getElementById('dropBasketsQty').value));
+    const msg = document.getElementById('driverMsg');
+
+    if (!driverName || !carNumber || !farmerName || !droppedBaskets || droppedBaskets <= 0) {
+      setMsg(msg, 'أدخل اسم السواق، العربية، اسم الفلاح، وعدد البرانيك المنزلة.', 'err');
+      return;
+    }
+
+    const btn = document.getElementById('dropBasketBtn');
+    btn.disabled = true;
+    setMsg(msg, 'جاري تسجيل تنزيل البرانيك...', 'info');
+
+    try {
+      const res = await fetch(SCRIPT_URL, {
+        method: 'POST',
+        body: JSON.stringify({
+          action: 'addBasketCustody',
+          driverName, carNumber, farmerName, droppedBaskets,
+          note: 'تنزيل برانيك من السواق'
+        })
+      });
+      const data = await res.json();
+      if (data.status === 'success') {
+        saveFarmerSuggestion(farmerName);
+        document.getElementById('dropBasketsQty').value = '';
+        setMsg(msg, '✅ تمام، اتسجلت.', 'ok');
+        openPopup({
+          type: 'ok',
+          title: 'تمام، اتسجلت.',
+          body: `تم تسجيل تنزيل ${droppedBaskets} برنيكة للفلاح ${farmerName} بواسطة ${driverName} (${carNumber}).`
+        });
+        await refreshFarmerBalance(farmerName);
+      } else {
+        setMsg(msg, '❌ ' + (data.message || 'تعذر التسجيل.'), 'err');
+      }
+    } catch (e) {
+      setMsg(msg, '❌ حدث خطأ في الاتصال.', 'err');
+    }
+    btn.disabled = false;
+  }
+
+  async function refreshFarmerBalance(farmerName) {
+    const box = document.getElementById('driverFarmerBalance');
+    if (!farmerName || !adminPinVerified) return;
+    try {
+      const res = await fetch(SCRIPT_URL, {
+        method: 'POST',
+        body: JSON.stringify({ action: 'getBasketCustodySummary', pin: adminPinVerified })
+      });
+      const data = await res.json();
+      if (data.status !== 'success' || !Array.isArray(data.items)) return;
+      const row = data.items.find(it => it.farmerName === farmerName);
+      if (!row) return;
+      box.innerHTML = `<div class="custody-item"><span><strong>${row.farmerName}</strong> — نزل: ${row.dropped} | سلم: ${row.returned}</span><strong>الباقي: ${row.remaining} برنيكة</strong></div>`;
+    } catch (_) {}
+  }
+
+  async function loadDriverCounters() {
+    const box = document.getElementById('driverCountersBox');
+    const msg = document.getElementById('adminMsg');
+    if (!adminPinVerified) { handleAdminTabClick(); return; }
+    try {
+      const res = await fetch(SCRIPT_URL, {
+        method: 'POST',
+        body: JSON.stringify({ action: 'getDriverCounters', pin: adminPinVerified })
+      });
+      const data = await res.json();
+      if (data.status !== 'success') {
+        setMsg(msg, data.message || 'تعذر تحميل السجل.', 'err');
+        return;
+      }
+      const drivers = data.drivers || [];
+      if (!drivers.length) {
+        box.innerHTML = '<div style="color:#6e6265;margin-top:6px;">لا توجد بيانات في السجل بعد.</div>';
+        return;
+      }
+      box.innerHTML = drivers.map(d =>
+        `<div class="custody-item">
+          <span><strong>${d.driverName}</strong> (${d.carNumber || '—'})<br><small style="color:#6e6265;">نزل: ${d.dropped} | سلم: ${d.returned}</small></span>
+          <strong>باقي: ${d.remaining}</strong>
+        </div>`
+      ).join('');
+    } catch (e) {
+      setMsg(msg, '❌ تعذر جلب عدادات السجل.', 'err');
+    }
   }
 
   async function savePrices() {
@@ -660,6 +845,41 @@
     btn.disabled = false;
   }
 
+  function confirmResetPeriod() {
+    if (!adminPinVerified) { handleAdminTabClick(); return; }
+    openPopup({
+      type: 'err',
+      title: 'تأكيد بدء أسبوع جديد',
+      body: 'سيتم حفظ نسخة أرشيف ثم مسح العمليات والعهد والبرانيك القديمة (الأسعار ستبقى ثابتة). هل أنت متأكد؟',
+      okText: 'نعم، أرشف وابدأ من جديد',
+      onConfirm: resetPeriodNow
+    });
+  }
+
+  async function resetPeriodNow() {
+    const msg = document.getElementById('adminMsg');
+    const btn = document.getElementById('resetPeriodBtn');
+    btn.disabled = true;
+    setMsg(msg, 'جاري الأرشفة وتصفير الشيت...', 'info');
+    try {
+      const res = await fetch(SCRIPT_URL, {
+        method: 'POST',
+        body: JSON.stringify({ action: 'resetPeriod', pin: adminPinVerified })
+      });
+      const data = await res.json();
+      setMsg(msg, data.message || 'تم البدء من جديد.', data.status === 'success' ? 'ok' : 'err');
+      if (data.status === 'success') {
+        document.getElementById('custodyList').innerHTML = '';
+        document.getElementById('driverCountersBox').innerHTML = '';
+        document.getElementById('driverFarmerBalance').innerHTML = '';
+        openPopup({ type: 'ok', title: 'تم البدء من جديد', body: data.message || 'تمت الأرشفة وتفريغ البيانات القديمة.' });
+      }
+    } catch (e) {
+      setMsg(msg, '❌ حدث خطأ في الاتصال.', 'err');
+    }
+    btn.disabled = false;
+  }
+
   function switchTab(tab) {
     if (tab === 'admin' && !adminPinVerified) {
       handleAdminTabClick();
@@ -669,9 +889,11 @@
     document.getElementById('adminTab').classList.toggle('hidden', tab !== 'admin');
     document.getElementById('tabDriverBtn').classList.toggle('active', tab === 'driver');
     document.getElementById('tabAdminBtn').classList.toggle('active', tab === 'admin');
+    if (tab === 'admin') loadDriverCounters();
   }
 
   loadDriverPrefs();
+  renderFarmerSuggestions();
   loadPrices();
 </script>
 </body>
