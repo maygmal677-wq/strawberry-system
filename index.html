@@ -13,36 +13,21 @@
     }
     * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, sans-serif; }
     body { margin: 0; padding: 16px; min-height: 100vh; color: var(--text); background: radial-gradient(circle at top, var(--bg-top), var(--bg-bottom)); }
-    .container { max-width: 520px; margin: 0 auto; background: var(--card); border: 1px solid var(--border); border-radius: 24px; padding: 22px 20px 24px; box-shadow: 0 14px 36px rgba(92, 20, 32, 0.08); }
+    .container { max-width: 540px; margin: 0 auto; background: var(--card); border: 1px solid var(--border); border-radius: 24px; padding: 22px 20px 24px; box-shadow: 0 14px 36px rgba(92, 20, 32, 0.08); }
     .header { text-align: center; padding-bottom: 14px; border-bottom: 1px solid var(--border); }
     .brand-pill { display: inline-flex; align-items: center; gap: 6px; background: var(--accent-bg); color: var(--primary); border: 1px solid #f7cbd2; padding: 4px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; margin-bottom: 8px; }
     h2 { margin: 0; font-size: 24px; color: var(--primary); }
     .owner-credit {
-      margin-top: 9px;
-      display: inline-flex;
-      align-items: center;
-      gap: 9px;
-      padding: 5px 14px 5px 6px;
-      border-radius: 999px;
-      background: var(--soft);
-      border: 1px solid var(--border);
-      font-size: 13px;
-      font-weight: 700;
-      color: var(--slate);
+      margin-top: 9px; display: inline-flex; align-items: center; gap: 9px;
+      padding: 5px 14px 5px 6px; border-radius: 999px; background: var(--soft);
+      border: 1px solid var(--border); font-size: 13px; font-weight: 700; color: var(--slate);
     }
-    .owner-avatar {
-      width: 32px;
-      height: 32px;
-      border-radius: 50%;
-      object-fit: cover;
-      border: 1.5px solid var(--primary);
-      background: #fff;
-      flex-shrink: 0;
-    }
+    .owner-avatar { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; border: 1.5px solid var(--primary); background: #fff; flex-shrink: 0; }
     .owner-text { display: flex; flex-direction: column; align-items: flex-start; line-height: 1.25; }
     .owner-name { font-size: 13px; font-weight: 800; color: var(--slate); }
     .owner-sub { font-size: 11px; color: var(--muted); direction: ltr; }
     .date-badge { margin-top: 7px; font-size: 13px; color: var(--muted); }
+    .maint-banner { margin-top: 10px; background: #fff8e6; border: 1px solid #f3c869; color: #8a5300; border-radius: 14px; padding: 9px 12px; font-size: 13px; font-weight: 700; text-align: center; }
     .sync-bar { margin-top: 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px; background: var(--soft); border: 1px solid var(--border); border-radius: 14px; padding: 8px 12px; font-size: 12px; color: var(--muted); flex-wrap: wrap; }
     .sync-status { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
     .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); display: inline-block; }
@@ -83,7 +68,7 @@
     .price-edit-row { display: flex; gap: 8px; align-items: center; margin-bottom: 9px; }
     .price-edit-row input, .price-edit-row select { padding: 9px 10px; font-size: 14px; border-radius: 11px; }
     .card { border: 1px solid var(--border); background: var(--soft); border-radius: 18px; padding: 15px; margin-top: 14px; }
-    .card h4 { margin: 0 0 10px; color: var(--slate); font-size: 15px; display: flex; justify-content: space-between; align-items: center; }
+    .card h4 { margin: 0 0 10px; color: var(--slate); font-size: 15px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
     .custody-list { margin-top: 12px; font-size: 13px; }
     .custody-item { display: flex; justify-content: space-between; align-items: center; gap: 8px; background: #fff; padding: 9px 12px; border-radius: 11px; border: 1px solid var(--border); margin-bottom: 7px; }
     .custody-total { font-weight: 800; color: var(--primary); text-align: left; margin-top: 8px; font-size: 14px; }
@@ -115,6 +100,7 @@
       </div>
     </div>
     <div class="date-badge" id="todayDate"></div>
+    <div class="maint-banner hidden" id="maintenanceBanner">⚠️ يوجد تنبيه صيانة جارية حاليًا على النظام.</div>
     <div class="sync-bar">
       <div class="sync-status"><span class="dot" id="syncDot"></span><span id="lastUpdatedText">جاري مزامنة الأسعار...</span></div>
       <button type="button" class="sync-btn" onclick="loadPrices()">تحديث الأسعار</button>
@@ -181,11 +167,13 @@
     <div class="msg" id="driverMsg"></div>
 
     <div class="card" id="basketCustodyCard">
-      <h4>تنزيل عهدة للفلاح (برانيك أو كراتين)</h4>
+      <h4>تنزيل عهدة للفلاح (الأنواع الأربعة)</h4>
       <label>نوع التنزيل</label>
       <select id="dropCustodyType" onchange="updateDropCustodyUI()">
-        <option value="baskets">برانيك (فوارغ — فرزة / محلي)</option>
-        <option value="cartons">كراتين (أوروبي / عراقي / عربي محسن)</option>
+        <option value="mahalli_farza">برانيك محلي وفرزة (فوارغ — كيلو)</option>
+        <option value="european">كراتين أوروبي</option>
+        <option value="iraqi">كراتين عراقي</option>
+        <option value="arab_mohsen">كراتين عربي محسن</option>
       </select>
       <div class="row">
         <div>
@@ -219,6 +207,61 @@
         <button type="button" class="sync-btn" onclick="lockAdmin()">قفل الصفحة</button>
       </h4>
       <div style="font-size:12px;color:var(--muted);">تم التحقق من الرقم السري بنجاح.</div>
+    </div>
+
+    <div class="card">
+      <h4>
+        <span>صرف دفعة لفلاح / حسابات الفلاحين</span>
+        <button type="button" class="sync-btn" onclick="loadFarmersAccounts()">تحديث الحسابات</button>
+      </h4>
+      <div class="row">
+        <div>
+          <label>رقم تليفون الفلاح</label>
+          <input type="tel" class="num-input" id="payFarmerPhone" placeholder="010xxxxxxxx" onblur="lookupFarmerByPhone('pay')" onchange="lookupFarmerByPhone('pay')">
+        </div>
+        <div>
+          <label>اسم الفلاح</label>
+          <input type="text" id="payFarmerName" list="farmersDatalist" placeholder="اكتب اسم الفلاح" oninput="onFarmerNameInput('pay')" onchange="onFarmerNameInput('pay')">
+        </div>
+      </div>
+      <div class="row">
+        <div>
+          <label>المبلغ المدفوع (جنيه)</label>
+          <input type="text" inputmode="decimal" class="num-input" id="payAmount" placeholder="0" oninput="handleDecimalInput(this)">
+        </div>
+        <div>
+          <label>ملاحظة (اختياري)</label>
+          <input type="text" id="payNote" placeholder="مثال: تصفية / سلفة">
+        </div>
+      </div>
+      <button type="button" class="btn" id="payFarmerBtn" onclick="addFarmerPayment()">تسجيل الدفعة للفلاح</button>
+      <div id="farmersAccountsBox" class="custody-list"></div>
+      <div id="farmerPaymentsBox" class="custody-list"></div>
+    </div>
+
+    <div class="card">
+      <h4>
+        <span>سجل وحالة الصيانة</span>
+        <button type="button" class="sync-btn" onclick="loadMaintenanceLogs()">تحديث السجل</button>
+      </h4>
+      <div class="row">
+        <div><label>عنوان الصيانة</label><input type="text" id="maintTitle" placeholder="مثال: تحديث الأسعار / مراجعة شيت"></div>
+        <div>
+          <label>الحالة</label>
+          <select id="maintStatus">
+            <option value="مكتملة">مكتملة</option>
+            <option value="جارية">جارية</option>
+          </select>
+        </div>
+      </div>
+      <label>التفاصيل (اختياري)</label>
+      <input type="text" id="maintNote" placeholder="مثال: تم ضبط حسابات الفلاحين">
+      <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
+        <input type="checkbox" id="maintActiveCheck" style="width:auto;">
+        <span>إظهار تنبيه صيانة جارية للمستخدمين</span>
+      </label>
+      <button type="button" class="btn btn-dark" id="saveMaintBtn" onclick="addMaintenanceLog()">حفظ سجل الصيانة</button>
+      <div id="maintenanceLogsBox" class="custody-list"></div>
     </div>
 
     <div class="card">
@@ -260,7 +303,7 @@
     </div>
 
     <div class="card">
-      <h4>تقرير نهاية اليوم</h4>
+      <h4>تقرير نهاية اليوم (إكسيل مفنت)</h4>
       <label>بريد إرسال شيت الإكسل (اختياري)</label>
       <input type="email" id="reportEmail" placeholder="يُترك فارغاً لاستخدام الإيميل الافتراضي">
       <button type="button" class="btn btn-dark" id="sendReportBtn" onclick="sendExcelNow()">إرسال شيت إكسل اليوم للجيميل الآن</button>
@@ -269,7 +312,7 @@
     <div class="card" style="border-color:#f2cbd2;background:#fff8f9;">
       <h4 style="color:var(--primary-dark);">مسح جميع المعاملات</h4>
       <div style="font-size:12px;color:var(--muted);line-height:1.6;">
-        يمسح بيانات العمليات والعهد والبرانيك والكراتين نهائياً. سيُطلب منك إدخال الباسورد مرة أخرى للتأكيد.
+        يمسح بيانات العمليات والعهد والدفعات وعهد الأنواع نهائياً. سيُطلب منك إدخال الباسورد مرة أخرى للتأكيد.
       </div>
       <button type="button" class="btn btn-red" id="openDeleteAllBtn" onclick="openDeleteAllModal()">مسح جميع المعاملات</button>
     </div>
@@ -329,6 +372,13 @@
   const ALLOWED_DRIVERS_KEY = "strawberry_allowed_drivers_v1";
   const CARTON_TYPES = ["أوروبي", "عراقي", "عربي محسن"];
 
+  const CUSTODY_LABELS = {
+    mahalli_farza: { text: "برانيك محلي وفرزة", unit: "برنيكة", placeholder: "100", btn: "تسجيل تنزيل البرانيك" },
+    european: { text: "كراتين أوروبي", unit: "كرتونة", placeholder: "50", btn: "تسجيل تنزيل كراتين أوروبي" },
+    iraqi: { text: "كراتين عراقي", unit: "كرتونة", placeholder: "50", btn: "تسجيل تنزيل كراتين عراقي" },
+    arab_mohsen: { text: "كراتين عربي محسن", unit: "كرتونة", placeholder: "50", btn: "تسجيل تنزيل كراتين عربي محسن" }
+  };
+
   let pricesData = [];
   let allowedDrivers = [];
   let lastSubmitFingerprint = "";
@@ -341,21 +391,15 @@
   });
 
   function updateDropCustodyUI() {
-    const type = document.getElementById('dropCustodyType').value;
-    const isCartons = type === 'cartons';
-    document.getElementById('dropQtyLabel').innerText = isCartons ? 'عدد الكراتين المنزلة' : 'عدد البرانيك المنزلة';
-    document.getElementById('dropBasketsQty').placeholder = isCartons ? '50' : '100';
-    document.getElementById('dropBasketBtn').innerText = isCartons ? 'تسجيل تنزيل الكراتين' : 'تسجيل تنزيل البرانيك';
+    const key = document.getElementById('dropCustodyType').value;
+    const meta = CUSTODY_LABELS[key] || CUSTODY_LABELS.mahalli_farza;
+    document.getElementById('dropQtyLabel').innerText = `عدد الـ ${meta.text} المنزلة`;
+    document.getElementById('dropBasketsQty').placeholder = meta.placeholder;
+    document.getElementById('dropBasketBtn').innerText = meta.btn;
   }
 
   function normText(v) {
-    return String(v || '')
-      .trim()
-      .replace(/\s+/g, ' ')
-      .replace(/[أإآ]/g, 'ا')
-      .replace(/ى/g, 'ي')
-      .replace(/ة/g, 'ه')
-      .toLowerCase();
+    return String(v || '').trim().replace(/\s+/g, ' ').replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').toLowerCase();
   }
 
   function loadCachedAllowedDrivers() {
@@ -386,33 +430,21 @@
       return;
     }
     box.innerHTML = allowedDrivers.map((d, idx) =>
-      `<div class="custody-item">
-        <span><strong>${d.driverName}</strong> — عربية: <strong>${d.carNumber}</strong></span>
-        <button type="button" class="mini-del" onclick="removeAllowedDriver(${idx})">حذف</button>
-      </div>`
+      `<div class="custody-item"><span><strong>${d.driverName}</strong> — عربية: <strong>${d.carNumber}</strong></span><button type="button" class="mini-del" onclick="removeAllowedDriver(${idx})">حذف</button></div>`
     ).join('');
   }
 
   function addAllowedDriver() {
     const name = document.getElementById('newDriverName').value.trim();
     const car = document.getElementById('newDriverCar').value.trim();
-    if (!name || !car) {
-      setMsg(document.getElementById('adminMsg'), 'أدخل اسم السواق ورقم العربية.', 'err');
-      return;
-    }
+    if (!name || !car) { setMsg(document.getElementById('adminMsg'), 'أدخل اسم السواق ورقم العربية.', 'err'); return; }
     const exists = allowedDrivers.some(d => normText(d.driverName) === normText(name) && normText(d.carNumber) === normText(car));
-    if (!exists) {
-      allowedDrivers.push({ driverName: name, carNumber: car });
-      saveCachedAllowedDrivers(allowedDrivers);
-    }
+    if (!exists) { allowedDrivers.push({ driverName: name, carNumber: car }); saveCachedAllowedDrivers(allowedDrivers); }
     document.getElementById('newDriverName').value = '';
     document.getElementById('newDriverCar').value = '';
   }
 
-  function removeAllowedDriver(idx) {
-    allowedDrivers.splice(idx, 1);
-    saveCachedAllowedDrivers(allowedDrivers);
-  }
+  function removeAllowedDriver(idx) { allowedDrivers.splice(idx, 1); saveCachedAllowedDrivers(allowedDrivers); }
 
   async function saveAllowedDrivers() {
     const pin = adminPinVerified;
@@ -422,10 +454,7 @@
     btn.disabled = true;
     setMsg(msg, 'جاري حفظ قائمة السواقين...', 'info');
     try {
-      const res = await fetch(SCRIPT_URL, {
-        method: 'POST',
-        body: JSON.stringify({ action: 'updateDrivers', pin, drivers: allowedDrivers })
-      });
+      const res = await fetch(SCRIPT_URL, { method: 'POST', body: JSON.stringify({ action: 'updateDrivers', pin, drivers: allowedDrivers }) });
       const data = await res.json();
       setMsg(msg, data.message || 'تم الحفظ', data.status === 'success' ? 'ok' : 'err');
       if (data.status === 'success') {
@@ -433,9 +462,7 @@
         validateCurrentDriver();
         openPopup({ type: 'ok', title: 'تم التحديث', body: 'تم اعتماد قائمة السواقين والعربيات.' });
       }
-    } catch (_) {
-      setMsg(msg, '❌ تعذر حفظ القائمة في السكريبت.', 'err');
-    }
+    } catch (_) { setMsg(msg, '❌ تعذر حفظ القائمة في السكريبت.', 'err'); }
     btn.disabled = false;
   }
 
@@ -451,51 +478,30 @@
     const d = document.getElementById('driverName').value.trim();
     const c = document.getElementById('carNumber').value.trim();
     const badge = document.getElementById('driverAuthStatus');
-    if (!d && !c) {
-      badge.className = 'driver-auth-badge hidden';
-      badge.textContent = '';
-      return false;
-    }
-    if (!allowedDrivers.length) {
-      badge.className = 'driver-auth-badge err';
-      badge.textContent = '⚠️ لم يتم تحميل قائمة السواقين المعتمدة بعد.';
-      return false;
-    }
-    if (isDriverAuthorized(d, c)) {
-      badge.className = 'driver-auth-badge ok';
-      badge.textContent = '✅ سواق وعربية معتمدان من الأدمن';
-      return true;
-    }
+    if (!d && !c) { badge.className = 'driver-auth-badge hidden'; badge.textContent = ''; return false; }
+    if (!allowedDrivers.length) { badge.className = 'driver-auth-badge err'; badge.textContent = '⚠️ لم يتم تحميل قائمة السواقين المعتمدة بعد.'; return false; }
+    if (isDriverAuthorized(d, c)) { badge.className = 'driver-auth-badge ok'; badge.textContent = '✅ سواق وعربية معتمدان من الأدمن'; return true; }
     badge.className = 'driver-auth-badge err';
     badge.textContent = '❌ هذا السواق أو رقم العربية غير معتمد من الأدمن — لن يتم التسجيل';
     return false;
   }
 
-  function onDriverInput() {
-    saveDriverPrefs();
-    validateCurrentDriver();
-  }
+  function onDriverInput() { saveDriverPrefs(); validateCurrentDriver(); }
 
   function cleanPhone(val) {
     const map = { '٠':'0','١':'1','٢':'2','٣':'3','٤':'4','٥':'5','٦':'6','٧':'7','٨':'8','٩':'9' };
     return String(val || '').replace(/[٠-٩]/g, ch => map[ch]).replace(/\D/g, '').trim();
   }
 
-  function getPhoneMap() {
-    try { return JSON.parse(localStorage.getItem(PHONE_MAP_KEY) || '{}'); } catch (_) { return {}; }
-  }
+  function getPhoneMap() { try { return JSON.parse(localStorage.getItem(PHONE_MAP_KEY) || '{}'); } catch (_) { return {}; } }
 
   function findPhoneByName(name) {
     const target = normText(name);
     if (!target) return '';
-
     const cached = getSavedFarmers();
     for (const item of cached) {
-      if (typeof item === 'object' && item && normText(item.name) === target && item.phone) {
-        return cleanPhone(item.phone);
-      }
+      if (typeof item === 'object' && item && normText(item.name) === target && item.phone) return cleanPhone(item.phone);
     }
-
     const map = getPhoneMap();
     for (const [phone, savedName] of Object.entries(map)) {
       if (normText(savedName) === target) return cleanPhone(phone);
@@ -508,28 +514,26 @@
     const n = String(name || '').trim();
     if (!n) return;
     const map = getPhoneMap();
-    if (p) {
-      map[p] = n;
-      localStorage.setItem(PHONE_MAP_KEY, JSON.stringify(map));
-    }
+    if (p) { map[p] = n; localStorage.setItem(PHONE_MAP_KEY, JSON.stringify(map)); }
     saveFarmerSuggestion(n, p);
   }
 
   async function lookupFarmerByPhone(target) {
-    const phoneInput = document.getElementById(target === 'drop' ? 'dropFarmerPhone' : 'farmerPhone');
-    const nameInput = document.getElementById(target === 'drop' ? 'dropFarmerName' : 'farmerName');
+    const mapIds = {
+      drop: ['dropFarmerPhone', 'dropFarmerName'],
+      pay: ['payFarmerPhone', 'payFarmerName'],
+      entry: ['farmerPhone', 'farmerName']
+    };
+    const [pId, nId] = mapIds[target] || mapIds.entry;
+    const phoneInput = document.getElementById(pId);
+    const nameInput = document.getElementById(nId);
     const phone = cleanPhone(phoneInput.value);
     phoneInput.value = phone;
     if (!phone) return;
-
     const map = getPhoneMap();
     if (map[phone]) nameInput.value = map[phone];
-
     try {
-      const res = await fetch(SCRIPT_URL, {
-        method: 'POST',
-        body: JSON.stringify({ action: 'getFarmerByPhone', farmerPhone: phone })
-      });
+      const res = await fetch(SCRIPT_URL, { method: 'POST', body: JSON.stringify({ action: 'getFarmerByPhone', farmerPhone: phone }) });
       const data = await res.json();
       if (data.status === 'success' && data.found && data.farmerName) {
         nameInput.value = data.farmerName;
@@ -549,32 +553,18 @@
     return t;
   }
 
-  function isLocalOrSortType(typeName) {
-    const t = normalizeTypeLabel(typeName);
-    return t === 'محلي' || t === 'فرزة';
-  }
-
-  function isCartonType(typeName) {
-    const t = normalizeTypeLabel(typeName);
-    return CARTON_TYPES.includes(t);
-  }
+  function isLocalOrSortType(typeName) { const t = normalizeTypeLabel(typeName); return t === 'محلي' || t === 'فرزة'; }
+  function isCartonType(typeName) { return CARTON_TYPES.includes(normalizeTypeLabel(typeName)); }
 
   function calcEffectiveQty(typeName, rawQty) {
     const q = Number(rawQty) || 0;
-    if (isLocalOrSortType(typeName)) {
-      return { mode: 'baskets_14kg', baskets: q, netKg: q * 14, billableQty: q * 14, unitText: 'كيلو' };
-    }
-    if (isCartonType(typeName)) {
-      return { mode: 'cartons', cartons: q, netKg: 0, billableQty: q, unitText: 'كرتونة' };
-    }
+    if (isLocalOrSortType(typeName)) return { mode: 'baskets_14kg', baskets: q, netKg: q * 14, billableQty: q * 14, unitText: 'كيلو' };
+    if (isCartonType(typeName)) return { mode: 'cartons', cartons: q, netKg: 0, billableQty: q, unitText: 'كرتونة' };
     return { mode: 'direct', billableQty: q, unitText: 'كرتونة' };
   }
 
   function getSavedFarmers() {
-    try {
-      const arr = JSON.parse(localStorage.getItem(FARMERS_CACHE_KEY) || "[]");
-      return Array.isArray(arr) ? arr : [];
-    } catch (_) { return []; }
+    try { const arr = JSON.parse(localStorage.getItem(FARMERS_CACHE_KEY) || "[]"); return Array.isArray(arr) ? arr : []; } catch (_) { return []; }
   }
 
   function saveFarmerSuggestion(name, phone = '') {
@@ -590,15 +580,9 @@
   function syncFarmersFromServer(serverFarmers) {
     if (!Array.isArray(serverFarmers)) return;
     const map = getPhoneMap();
-    const existing = getSavedFarmers().map(item =>
-      typeof item === 'string' ? { name: item, phone: findPhoneByName(item) } : { name: item.name, phone: cleanPhone(item.phone) }
-    );
+    const existing = getSavedFarmers().map(item => typeof item === 'string' ? { name: item, phone: findPhoneByName(item) } : { name: item.name, phone: cleanPhone(item.phone) });
     const mergedMap = new Map();
-
-    existing.forEach(item => {
-      if (item.name) mergedMap.set(normText(item.name), { name: item.name, phone: item.phone || '' });
-    });
-
+    existing.forEach(item => { if (item.name) mergedMap.set(normText(item.name), { name: item.name, phone: item.phone || '' }); });
     serverFarmers.forEach(f => {
       const name = String((f && f.farmerName) || '').trim();
       const phone = cleanPhone((f && f.farmerPhone) || '');
@@ -607,7 +591,6 @@
       const prev = mergedMap.get(normText(name));
       mergedMap.set(normText(name), { name, phone: phone || (prev && prev.phone) || '' });
     });
-
     localStorage.setItem(PHONE_MAP_KEY, JSON.stringify(map));
     localStorage.setItem(FARMERS_CACHE_KEY, JSON.stringify(Array.from(mergedMap.values()).slice(0, 80)));
     renderFarmerSuggestions();
@@ -615,12 +598,9 @@
 
   function renderFarmerSuggestions(filterText = "") {
     const q = normText(filterText);
-    const list = getSavedFarmers().map(item =>
-      typeof item === 'string' ? { name: item, phone: findPhoneByName(item) } : { name: item.name, phone: cleanPhone(item.phone) || findPhoneByName(item.name) }
-    );
+    const list = getSavedFarmers().map(item => typeof item === 'string' ? { name: item, phone: findPhoneByName(item) } : { name: item.name, phone: cleanPhone(item.phone) || findPhoneByName(item.name) });
     const dl = document.getElementById("farmersDatalist");
     const chips = document.getElementById("farmerChips");
-
     if (dl) {
       const matches = q ? list.filter(item => normText(item.name).includes(q) || (item.phone && item.phone.includes(q))) : list;
       dl.innerHTML = matches.slice(0, 25).map(item => `<option value="${item.name.replace(/"/g, "&quot;")}"></option>`).join("");
@@ -636,30 +616,28 @@
     const resolvedPhone = cleanPhone(phone) || findPhoneByName(name);
     document.getElementById("farmerName").value = name;
     document.getElementById("dropFarmerName").value = name;
+    document.getElementById("payFarmerName").value = name;
     if (resolvedPhone) {
       document.getElementById("farmerPhone").value = resolvedPhone;
       document.getElementById("dropFarmerPhone").value = resolvedPhone;
+      document.getElementById("payFarmerPhone").value = resolvedPhone;
       savePhoneFarmer(resolvedPhone, name);
       refreshFarmerBalance(name, resolvedPhone);
     }
   }
 
   function onFarmerNameInput(source = 'entry') {
-    const isDrop = source === 'drop';
-    const nameInput = document.getElementById(isDrop ? 'dropFarmerName' : 'farmerName');
-    const phoneInput = document.getElementById(isDrop ? 'dropFarmerPhone' : 'farmerPhone');
-    const otherNameInput = document.getElementById(isDrop ? 'farmerName' : 'dropFarmerName');
-    const otherPhoneInput = document.getElementById(isDrop ? 'farmerPhone' : 'dropFarmerPhone');
-    const name = nameInput.value.trim();
-
+    const mapIds = {
+      drop: ['dropFarmerName', 'dropFarmerPhone'],
+      pay: ['payFarmerName', 'payFarmerPhone'],
+      entry: ['farmerName', 'farmerPhone']
+    };
+    const [nId, pId] = mapIds[source] || mapIds.entry;
+    const name = document.getElementById(nId).value.trim();
     renderFarmerSuggestions(name);
     const phone = findPhoneByName(name);
     if (phone) {
-      phoneInput.value = phone;
-      if (!otherNameInput.value.trim() || normText(otherNameInput.value) === normText(name)) {
-        otherNameInput.value = name;
-        otherPhoneInput.value = phone;
-      }
+      document.getElementById(pId).value = phone;
       refreshFarmerBalance(name, phone);
     }
   }
@@ -705,68 +683,158 @@
             ? data.items.map(it => `<div class="custody-item"><span>${it.driverName} ${it.note ? '(' + it.note + ')' : ''}</span><strong>${it.amount} جنيه</strong></div>`).join('') + `<div class="custody-total">إجمالي العهد اليوم: ${data.total} جنيه</div>`
             : '<div style="color:#6e6265;margin-top:6px;">لا توجد عهد مسجلة اليوم.</div>';
         }
-        loadDriverCounters();
-      } else {
-        setMsg(authMsg, data.message || 'الرقم السري غير صحيح.', 'err');
-      }
+        await Promise.all([loadDriverCounters(), loadFarmersAccounts(), loadFarmerPayments(), loadMaintenanceLogs()]);
+      } else { setMsg(authMsg, data.message || 'الرقم السري غير صحيح.', 'err'); }
     } catch (e) { setMsg(authMsg, 'تعذر التحقق من الاتصال.', 'err'); }
     btn.disabled = false;
   }
 
-  function openDeleteAllModal() {
-    if (!adminPinVerified) {
-      handleAdminTabClick();
+  async function addFarmerPayment() {
+    const pin = adminPinVerified;
+    const msg = document.getElementById('adminMsg');
+    if (!pin) { handleAdminTabClick(); return; }
+    const farmerName = document.getElementById('payFarmerName').value.trim();
+    const farmerPhone = cleanPhone(document.getElementById('payFarmerPhone').value) || findPhoneByName(farmerName);
+    const amount = parseFloat(normalizeNumber(document.getElementById('payAmount').value));
+    const note = document.getElementById('payNote').value.trim();
+    if (!amount || amount <= 0 || (!farmerName && !farmerPhone)) {
+      setMsg(msg, 'أدخل اسم الفلاح أو رقم التليفون ومبلغ الدفعة.', 'err');
       return;
     }
+    const btn = document.getElementById('payFarmerBtn');
+    btn.disabled = true;
+    try {
+      const res = await fetch(SCRIPT_URL, {
+        method: 'POST',
+        body: JSON.stringify({ action: 'addFarmerPayment', pin, farmerName, farmerPhone, amount, note })
+      });
+      const data = await res.json();
+      setMsg(msg, data.message || 'تم التسجيل', data.status === 'success' ? 'ok' : 'err');
+      if (data.status === 'success') {
+        savePhoneFarmer(data.farmerPhone || farmerPhone, data.farmerName || farmerName);
+        document.getElementById('payAmount').value = '';
+        document.getElementById('payNote').value = '';
+        await Promise.all([loadFarmersAccounts(), loadFarmerPayments()]);
+        openPopup({ type: 'ok', title: 'تم صرف الدفعة', body: `تم تسجيل ${amount} جنيه للفلاح ${data.farmerName || farmerName} (${data.farmerPhone || farmerPhone}).` });
+      }
+    } catch (_) { setMsg(msg, '❌ تعذر تسجيل الدفعة.', 'err'); }
+    btn.disabled = false;
+  }
+
+  async function loadFarmersAccounts() {
+    const box = document.getElementById('farmersAccountsBox');
+    if (!adminPinVerified) return;
+    try {
+      const res = await fetch(SCRIPT_URL, { method: 'POST', body: JSON.stringify({ action: 'getFarmersAccountsSummary', pin: adminPinVerified }) });
+      const data = await res.json();
+      if (data.status !== 'success') return;
+      const list = data.accounts || [];
+      if (!list.length) { box.innerHTML = '<div style="color:#6e6265;">لا توجد حسابات مزارعين بعد.</div>'; return; }
+      box.innerHTML = list.map(a =>
+        `<div class="custody-item">
+          <span><strong>${a.label}</strong><br><small style="color:#6e6265;">كراتين: ${a.cartons} | حساب: ${a.totalOps} | مدفوع: ${a.paid}</small></span>
+          <strong>باقي: ${a.remaining} (${a.status})</strong>
+        </div>`
+      ).join('');
+    } catch (_) {}
+  }
+
+  async function loadFarmerPayments() {
+    const box = document.getElementById('farmerPaymentsBox');
+    if (!adminPinVerified) return;
+    try {
+      const res = await fetch(SCRIPT_URL, { method: 'POST', body: JSON.stringify({ action: 'getFarmerPayments', pin: adminPinVerified }) });
+      const data = await res.json();
+      if (data.status !== 'success') return;
+      const list = data.items || [];
+      if (!list.length) { box.innerHTML = ''; return; }
+      box.innerHTML = '<div style="font-weight:700;margin-bottom:6px;color:#263b47;">سجل دفعات الفلاحين:</div>' + list.slice(-10).reverse().map(p =>
+        `<div class="custody-item"><span><strong>${p.farmerName}</strong> (${p.farmerPhone || '—'}) — ${p.date} ${p.note ? '(' + p.note + ')' : ''}</span><strong>${p.amount} جنيه</strong></div>`
+      ).join('');
+    } catch (_) {}
+  }
+
+  async function addMaintenanceLog() {
+    const pin = adminPinVerified;
+    const msg = document.getElementById('adminMsg');
+    if (!pin) { handleAdminTabClick(); return; }
+    const title = document.getElementById('maintTitle').value.trim() || 'صيانة نظام';
+    const status = document.getElementById('maintStatus').value;
+    const note = document.getElementById('maintNote').value.trim();
+    const active = document.getElementById('maintActiveCheck').checked;
+    const btn = document.getElementById('saveMaintBtn');
+    btn.disabled = true;
+    try {
+      const res = await fetch(SCRIPT_URL, {
+        method: 'POST',
+        body: JSON.stringify({ action: 'addMaintenanceLog', pin, title, status, note, active })
+      });
+      const data = await res.json();
+      setMsg(msg, data.message || 'تم الحفظ', data.status === 'success' ? 'ok' : 'err');
+      if (data.status === 'success') {
+        document.getElementById('maintTitle').value = '';
+        document.getElementById('maintNote').value = '';
+        document.getElementById('maintenanceBanner').classList.toggle('hidden', !active);
+        renderMaintenanceLogs(data.maintenanceLogs || []);
+      }
+    } catch (_) { setMsg(msg, '❌ تعذر حفظ الصيانة.', 'err'); }
+    btn.disabled = false;
+  }
+
+  function renderMaintenanceLogs(list) {
+    const box = document.getElementById('maintenanceLogsBox');
+    if (!list.length) { box.innerHTML = '<div style="color:#6e6265;">لا توجد سجلات صيانة.</div>'; return; }
+    box.innerHTML = list.slice(-8).reverse().map(m =>
+      `<div class="custody-item"><span><strong>${m.title}</strong> (${m.status}) — ${m.date}<br><small style="color:#6e6265;">${m.note || ''}</small></span></div>`
+    ).join('');
+  }
+
+  async function loadMaintenanceLogs() {
+    if (!adminPinVerified) return;
+    try {
+      const res = await fetch(SCRIPT_URL, { method: 'POST', body: JSON.stringify({ action: 'getMaintenanceLogs', pin: adminPinVerified }) });
+      const data = await res.json();
+      if (data.status === 'success') {
+        document.getElementById('maintActiveCheck').checked = Boolean(data.maintenanceActive);
+        document.getElementById('maintenanceBanner').classList.toggle('hidden', !data.maintenanceActive);
+        renderMaintenanceLogs(data.items || []);
+      }
+    } catch (_) {}
+  }
+
+  function openDeleteAllModal() {
+    if (!adminPinVerified) { handleAdminTabClick(); return; }
     document.getElementById('deletePinInput').value = '';
     document.getElementById('deleteAuthMsg').innerText = '';
     document.getElementById('deleteConfirmModal').classList.add('show');
     setTimeout(() => document.getElementById('deletePinInput').focus(), 80);
   }
 
-  function closeDeleteModal() {
-    document.getElementById('deleteConfirmModal').classList.remove('show');
-  }
-
-  function closeDeleteModalOnBackdrop(e) {
-    if (e.target.id === 'deleteConfirmModal') closeDeleteModal();
-  }
+  function closeDeleteModal() { document.getElementById('deleteConfirmModal').classList.remove('show'); }
+  function closeDeleteModalOnBackdrop(e) { if (e.target.id === 'deleteConfirmModal') closeDeleteModal(); }
 
   async function confirmClearAllTransactions() {
     const pin = document.getElementById('deletePinInput').value.trim();
     const authMsg = document.getElementById('deleteAuthMsg');
     const adminMsg = document.getElementById('adminMsg');
-    if (!pin) {
-      setMsg(authMsg, 'اكتب الرقم السري أولاً لتأكيد المسح.', 'err');
-      return;
-    }
-
+    if (!pin) { setMsg(authMsg, 'اكتب الرقم السري أولاً لتأكيد المسح.', 'err'); return; }
     const btn = document.getElementById('confirmDeleteAllBtn');
     btn.disabled = true;
     setMsg(authMsg, 'جاري التحقق والمسح...', 'info');
-
     try {
-      const res = await fetch(SCRIPT_URL, {
-        method: 'POST',
-        body: JSON.stringify({ action: 'clearAllTransactions', pin })
-      });
+      const res = await fetch(SCRIPT_URL, { method: 'POST', body: JSON.stringify({ action: 'clearAllTransactions', pin }) });
       const data = await res.json();
       if (data.status === 'success') {
         adminPinVerified = pin;
         closeDeleteModal();
-        document.getElementById('custodyList').innerHTML = '';
-        document.getElementById('driverCountersBox').innerHTML = '';
-        document.getElementById('driverFarmerBalance').innerHTML = '';
+        ['custodyList', 'driverCountersBox', 'driverFarmerBalance', 'farmersAccountsBox', 'farmerPaymentsBox'].forEach(id => {
+          document.getElementById(id).innerHTML = '';
+        });
         setMsg(adminMsg, data.message || 'تم مسح جميع المعاملات بنجاح.', 'ok');
         openPopup({ type: 'ok', title: 'تم المسح', body: data.message || 'تم مسح جميع المعاملات بنجاح.' });
-      } else {
-        setMsg(authMsg, data.message || 'الرقم السري غير صحيح.', 'err');
-      }
-    } catch (_) {
-      setMsg(authMsg, 'تعذر الاتصال بالسكريبت.', 'err');
-    } finally {
-      btn.disabled = false;
-    }
+      } else { setMsg(authMsg, data.message || 'الرقم السري غير صحيح.', 'err'); }
+    } catch (_) { setMsg(authMsg, 'تعذر الاتصال بالسكريبت.', 'err'); }
+    finally { btn.disabled = false; }
   }
 
   function openPopup({ type = 'ok', title, body, rowText = '', okText = 'تمام، فهمت', onOk = null }) {
@@ -781,10 +849,7 @@
     const okBtn = document.getElementById('popupOkBtn');
     okBtn.innerText = okText;
     okBtn.className = 'btn ' + (type === 'err' ? 'btn-red' : '');
-    okBtn.onclick = () => {
-      closePopup();
-      if (typeof onOk === 'function') onOk();
-    };
+    okBtn.onclick = () => { closePopup(); if (typeof onOk === 'function') onOk(); };
     document.getElementById('popupModal').classList.add('show');
   }
   function closePopup() { document.getElementById('popupModal').classList.remove('show'); }
@@ -813,10 +878,7 @@
   function handleDecimalInput(input) {
     const pos = input.selectionStart;
     const normalized = normalizeNumber(input.value);
-    if (input.value !== normalized) {
-      input.value = normalized;
-      if (typeof pos === 'number') input.setSelectionRange(pos, pos);
-    }
+    if (input.value !== normalized) { input.value = normalized; if (typeof pos === 'number') input.setSelectionRange(pos, pos); }
   }
 
   function saveDriverPrefs() {
@@ -864,15 +926,11 @@
           const unit = isLocalOrSortType(displayType) ? 'كيلو' : 'كرتونة';
           return { ...p, type: displayType, unit };
         });
-        if (Array.isArray(data.drivers)) {
-          saveCachedAllowedDrivers(data.drivers);
-        }
-        if (Array.isArray(data.farmers)) {
-          syncFarmersFromServer(data.farmers);
-        }
-        if (data.adminName) {
-          document.getElementById('adminTabTitle').firstElementChild.textContent = 'Admin — ' + data.adminName;
-        }
+        if (Array.isArray(data.drivers)) saveCachedAllowedDrivers(data.drivers);
+        if (Array.isArray(data.farmers)) syncFarmersFromServer(data.farmers);
+        if (data.adminName) document.getElementById('adminTabTitle').firstElementChild.textContent = 'Admin — ' + data.adminName;
+        document.getElementById('maintenanceBanner').classList.toggle('hidden', !data.maintenanceActive);
+        if (Array.isArray(data.maintenanceLogs)) renderMaintenanceLogs(data.maintenanceLogs);
         renderDropdown();
         renderAdminEditor();
         validateCurrentDriver();
@@ -930,7 +988,6 @@
     const noteEl = document.getElementById('localSortNote');
     const hintEl = document.getElementById('unitHint');
     const qtyInput = document.getElementById('qty');
-
     document.getElementById('unitPrice').value = item.price;
 
     if (calc.mode === 'baskets_14kg') {
@@ -949,9 +1006,15 @@
       noteEl.classList.add('hidden');
       document.getElementById('qtyPreview').innerText = `عدد الكراتين: ${qty} كرتونة`;
     }
+    document.getElementById('totalDisplay').innerText = `${(calc.billableQty * item.price).toFixed(2)} جنيه`;
+  }
 
-    const total = (calc.billableQty * item.price).toFixed(2);
-    document.getElementById('totalDisplay').innerText = `${total} جنيه`;
+  function mapTypeToCustodyKey(typeName) {
+    const t = normalizeTypeLabel(typeName);
+    if (isLocalOrSortType(t)) return 'mahalli_farza';
+    if (t === 'عراقي') return 'iraqi';
+    if (t === 'عربي محسن') return 'arab_mohsen';
+    return 'european';
   }
 
   async function submitEntry() {
@@ -969,7 +1032,6 @@
       openPopup({ type: 'err', title: 'غير معتمد', body: 'لا يمكن تسجيل عمليات إلا لسواق وعربية محددين من الأدمن.' });
       return;
     }
-
     if (!driverName || !carNumber || !farmerName || !qty || qty <= 0 || !pricesData[idx]) {
       setMsg(msg, 'من فضلك املأ جميع البيانات والكمية بشكل صحيح.', 'err');
       openPopup({ type: 'err', title: 'بيانات ناقصة', body: 'من فضلك املأ اسم السواق، العربية، الفلاح، والكمية بشكل صحيح.' });
@@ -979,19 +1041,16 @@
     const item = pricesData[idx];
     const calc = calcEffectiveQty(item.type, qty);
     const total = Number((calc.billableQty * item.price).toFixed(2));
+    const custodyKey = mapTypeToCustodyKey(item.type);
     const fingerprint = `${driverName}|${carNumber}|${farmerPhone}|${farmerName}|${item.type}|${qty}|${notes}`;
     const now = Date.now();
-
     if (fingerprint === lastSubmitFingerprint && (now - lastSubmitTime) < 15000) {
       setMsg(msg, '⚠️ تم إرسال هذه الفاتورة بالفعل منذ لحظات.', 'err');
       return;
     }
 
-    const summaryNote = calc.mode === 'baskets_14kg'
-      ? `عدد البرانيك: ${calc.baskets} | تساوي: ${calc.netKg} كجم`
-      : `عدد الكراتين: ${calc.cartons}`;
+    const summaryNote = calc.mode === 'baskets_14kg' ? `عدد البرانيك: ${calc.baskets} | تساوي: ${calc.netKg} كجم` : `عدد الكراتين: ${calc.cartons}`;
     const mergedNotes = [summaryNote, notes].filter(Boolean).join(' | ');
-
     const btn = document.getElementById('submitBtn');
     btn.disabled = true;
     setMsg(msg, 'جاري الحفظ في الشيت...', 'info');
@@ -1002,24 +1061,20 @@
         body: JSON.stringify({
           action: 'addEntry',
           driverName, carNumber, farmerPhone, farmerName,
-          type: item.type,
-          unit: calc.unitText,
+          type: item.type, custodyType: custodyKey, unit: calc.unitText,
           qty: calc.billableQty,
           basketsCount: calc.mode === 'baskets_14kg' ? calc.baskets : 0,
           cartonsCount: calc.mode === 'cartons' ? calc.cartons : 0,
           netKg: calc.mode === 'baskets_14kg' ? calc.netKg : 0,
-          price: item.price,
-          total,
-          notes: mergedNotes
+          price: item.price, total, notes: mergedNotes
         })
       });
       const data = await res.json();
 
       if (data.code === 'NO_DROPPED_BASKETS' || data.code === 'NO_DROPPED_CARTONS') {
-        const isCartons = data.code === 'NO_DROPPED_CARTONS';
         const targetFarmer = data.farmerName || farmerName;
         const targetPhone = cleanPhone(data.farmerPhone || farmerPhone);
-        document.getElementById('dropCustodyType').value = isCartons ? 'cartons' : 'baskets';
+        document.getElementById('dropCustodyType').value = data.custodyType || custodyKey;
         updateDropCustodyUI();
         document.getElementById('dropFarmerName').value = targetFarmer;
         if (targetPhone) document.getElementById('dropFarmerPhone').value = targetPhone;
@@ -1027,7 +1082,7 @@
         await refreshFarmerBalance(targetFarmer, targetPhone);
         openPopup({
           type: 'err',
-          title: isCartons ? 'ما نزلش كراتين أصلاً' : 'ما نزلش برانيك أصلاً',
+          title: 'ما نزلش عهدة أصلاً',
           body: data.message + '\nتم نقل اسم ورقم الفلاح ونوع التنزيل لكارت العهدة لتسجيل التنزيل الأول.',
           okText: 'روح سجل التنزيل',
           onOk: () => {
@@ -1047,22 +1102,13 @@
         lastSubmitFingerprint = fingerprint;
         lastSubmitTime = Date.now();
         const timeStr = new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
-        const qtyPart = calc.mode === 'baskets_14kg'
-          ? `${calc.baskets} برنيكة (${calc.netKg} كجم)`
-          : `${qty} كرتونة`;
+        const qtyPart = calc.mode === 'baskets_14kg' ? `${calc.baskets} برنيكة (${calc.netKg} كجم)` : `${qty} كرتونة`;
         const rowText = `${timeStr} | ${driverName} (${carNumber}) | فلاح: ${finalFarmer}${finalPhone ? ' - ' + finalPhone : ''} | ${item.type} | ${qtyPart} | المجموع الكلي: ${total} جنيه${notes ? ' | ' + notes : ''}`;
-
         lastSavedReceiptText = rowText;
         document.getElementById('savedReceiptLine').innerText = rowText;
         document.getElementById('savedReceiptBox').classList.remove('hidden');
         setMsg(msg, data.warning ? '✅ اتسجلت — ' + data.warning : '✅ تمام، اتسجلت.', 'ok');
-        openPopup({
-          type: 'ok',
-          title: 'تمام، اتسجلت.',
-          body: data.warning ? ('شكل السطر اللي وصل للشيت:\n⚠️ ' + data.warning) : 'شكل السطر اللي وصل للشيت:',
-          rowText
-        });
-
+        openPopup({ type: 'ok', title: 'تمام، اتسجلت.', body: data.warning ? ('شكل السطر اللي وصل للشيت:\n⚠️ ' + data.warning) : 'شكل السطر اللي وصل للشيت:', rowText });
         document.getElementById('farmerName').value = '';
         document.getElementById('farmerPhone').value = '';
         document.getElementById('qty').value = '';
@@ -1083,36 +1129,25 @@
     const driverName = document.getElementById('driverName').value.trim();
     const carNumber = document.getElementById('carNumber').value.trim();
     const custodyType = document.getElementById('dropCustodyType').value;
-    const isCartons = custodyType === 'cartons';
+    const meta = CUSTODY_LABELS[custodyType] || CUSTODY_LABELS.mahalli_farza;
     const farmerName = document.getElementById('dropFarmerName').value.trim();
     const farmerPhone = cleanPhone(document.getElementById('dropFarmerPhone').value) || findPhoneByName(farmerName);
     const droppedQty = parseFloat(normalizeNumber(document.getElementById('dropBasketsQty').value));
     const msg = document.getElementById('driverMsg');
 
-    if (!validateCurrentDriver()) {
-      setMsg(msg, '❌ اسم السواق أو رقم العربية غير معتمد من الأدمن.', 'err');
-      return;
-    }
-
+    if (!validateCurrentDriver()) { setMsg(msg, '❌ اسم السواق أو رقم العربية غير معتمد من الأدمن.', 'err'); return; }
     if (!driverName || !carNumber || !farmerName || !droppedQty || droppedQty <= 0) {
-      setMsg(msg, isCartons ? 'أدخل اسم السواق، العربية، اسم الفلاح، وعدد الكراتين المنزلة.' : 'أدخل اسم السواق، العربية، اسم الفلاح، وعدد البرانيك المنزلة.', 'err');
+      setMsg(msg, `أدخل اسم السواق، العربية، اسم الفلاح، وكمية (${meta.text}).`, 'err');
       return;
     }
 
     const btn = document.getElementById('dropBasketBtn');
     btn.disabled = true;
-    setMsg(msg, isCartons ? 'جاري تسجيل تنزيل الكراتين...' : 'جاري تسجيل تنزيل البرانيك...', 'info');
-
+    setMsg(msg, `جاري تسجيل تنزيل ${meta.text}...`, 'info');
     try {
       const res = await fetch(SCRIPT_URL, {
         method: 'POST',
-        body: JSON.stringify({
-          action: 'addBasketCustody',
-          custodyType,
-          driverName, carNumber, farmerPhone, farmerName,
-          droppedBaskets: droppedQty,
-          note: isCartons ? 'تنزيل كراتين من السواق' : 'تنزيل برانيك من السواق'
-        })
+        body: JSON.stringify({ action: 'addBasketCustody', custodyType, driverName, carNumber, farmerPhone, farmerName, droppedBaskets: droppedQty, note: `تنزيل ${meta.text} من السواق` })
       });
       const data = await res.json();
       if (data.status === 'success') {
@@ -1121,17 +1156,9 @@
         savePhoneFarmer(finalPhone, finalFarmer);
         document.getElementById('dropBasketsQty').value = '';
         setMsg(msg, '✅ تمام، اتسجلت.', 'ok');
-        openPopup({
-          type: 'ok',
-          title: 'تمام، اتسجلت.',
-          body: isCartons
-            ? `تم تسجيل تنزيل ${droppedQty} كرتونة للفلاح ${finalFarmer} بواسطة ${driverName} (${carNumber}).`
-            : `تم تسجيل تنزيل ${droppedQty} برنيكة للفلاح ${finalFarmer} بواسطة ${driverName} (${carNumber}).`
-        });
+        openPopup({ type: 'ok', title: 'تمام، اتسجلت.', body: `تم تسجيل تنزيل ${droppedQty} ${meta.unit} (${meta.text}) للفلاح ${finalFarmer}.` });
         await refreshFarmerBalance(finalFarmer, finalPhone);
-      } else {
-        setMsg(msg, '❌ ' + (data.message || 'تعذر التسجيل.'), 'err');
-      }
+      } else { setMsg(msg, '❌ ' + (data.message || 'تعذر التسجيل.'), 'err'); }
     } catch (e) { setMsg(msg, '❌ حدث خطأ في الاتصال.', 'err'); }
     btn.disabled = false;
   }
@@ -1140,19 +1167,17 @@
     const box = document.getElementById('driverFarmerBalance');
     if (!farmerName && !farmerPhone) return;
     try {
-      const res = await fetch(SCRIPT_URL, {
-        method: 'POST',
-        body: JSON.stringify({ action: 'getFarmerBasketBalance', farmerName, farmerPhone: cleanPhone(farmerPhone) })
-      });
+      const res = await fetch(SCRIPT_URL, { method: 'POST', body: JSON.stringify({ action: 'getFarmerBasketBalance', farmerName, farmerPhone: cleanPhone(farmerPhone) }) });
       const data = await res.json();
       if (data.status !== 'success') return;
-      const b = data.baskets || data.balance || { farmerName, farmerPhone, dropped: 0, returned: 0, remaining: 0 };
-      const c = data.cartons || { dropped: 0, returned: 0, remaining: 0 };
-      const bAlert = b.remaining <= 0 ? 'border-color:#f2cbd2;background:#fff8f9;color:#9e142b;' : '';
-      const cAlert = c.remaining <= 0 ? 'border-color:#f2cbd2;background:#fff8f9;color:#9e142b;' : '';
-      box.innerHTML =
-        `<div class="custody-item" style="${bAlert}"><span><strong>${b.farmerName || farmerName}</strong>${b.farmerPhone ? ' (' + b.farmerPhone + ')' : ''} — برانيك نزل: ${b.dropped} | سلم: ${b.returned}</span><strong>باقي: ${b.remaining} برنيكة</strong></div>` +
-        `<div class="custody-item" style="${cAlert}"><span>كراتين نزل: ${c.dropped} | سلم: ${c.returned}</span><strong>باقي: ${c.remaining} كرتونة</strong></div>`;
+      const balances = data.custodyBalances || {};
+      const rows = Object.keys(CUSTODY_LABELS).map(key => {
+        const item = balances[key] || { dropped: 0, returned: 0, remaining: 0 };
+        const meta = CUSTODY_LABELS[key];
+        const alertStyle = item.remaining <= 0 ? 'border-color:#f2cbd2;background:#fff8f9;color:#9e142b;' : '';
+        return `<div class="custody-item" style="${alertStyle}"><span>${meta.text} — نزل: ${item.dropped} | سلم: ${item.returned}</span><strong>باقي: ${item.remaining} ${meta.unit}</strong></div>`;
+      }).join('');
+      box.innerHTML = `<div class="custody-item"><strong>${farmerName} ${farmerPhone ? '(' + farmerPhone + ')' : ''}</strong></div>` + rows;
     } catch (_) {}
   }
 
@@ -1167,10 +1192,7 @@
       const drivers = data.drivers || [];
       if (!drivers.length) { box.innerHTML = '<div style="color:#6e6265;margin-top:6px;">لا توجد بيانات في السجل بعد.</div>'; return; }
       box.innerHTML = drivers.map(d =>
-        `<div class="custody-item">
-          <span><strong>${d.driverName}</strong> (${d.carNumber || '—'})<br><small style="color:#6e6265;">برانيك — نزل: ${d.dropped} | سلم: ${d.returned} (باقي: ${d.remaining})<br>كراتين — نزل: ${d.cartonsDropped || 0} | سلم: ${d.cartonsReturned || 0} (باقي: ${d.cartonsRemaining || 0})</small></span>
-          <strong>${d.remaining} ب / ${d.cartonsRemaining || 0} ك</strong>
-        </div>`
+        `<div class="custody-item"><span><strong>${d.driverName}</strong> (${d.carNumber || '—'})<br><small style="color:#6e6265;">برانيك — نزل: ${d.dropped} | سلم: ${d.returned} (باقي: ${d.remaining})<br>كراتين — نزل: ${d.cartonsDropped || 0} | سلم: ${d.cartonsReturned || 0} (باقي: ${d.cartonsRemaining || 0})</small></span><strong>${d.remaining} ب / ${d.cartonsRemaining || 0} ك</strong></div>`
       ).join('');
     } catch (e) { setMsg(msg, '❌ تعذر جلب عدادات السجل.', 'err'); }
   }
