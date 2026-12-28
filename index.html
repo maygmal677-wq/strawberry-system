@@ -55,7 +55,7 @@
     .price-edit-row { display: flex; gap: 8px; align-items: center; margin-bottom: 9px; }
     .price-edit-row input, .price-edit-row select { padding: 9px 10px; font-size: 14px; border-radius: 11px; }
     .card { border: 1px solid var(--border); background: var(--soft); border-radius: 18px; padding: 15px; margin-top: 14px; }
-    .card h4 { margin: 0 0 10px; color: var(--slate); font-size: 15px; }
+    .card h4 { margin: 0 0 10px; color: var(--slate); font-size: 15px; display: flex; justify-content: space-between; align-items: center; }
     .custody-list { margin-top: 12px; font-size: 13px; }
     .custody-item { display: flex; justify-content: space-between; align-items: center; gap: 8px; background: #fff; padding: 9px 12px; border-radius: 11px; border: 1px solid var(--border); margin-bottom: 7px; }
     .custody-total { font-weight: 800; color: var(--primary); text-align: left; margin-top: 8px; font-size: 14px; }
@@ -86,8 +86,8 @@
   </div>
 
   <div class="tabs">
-    <button type="button" class="tab-btn active" onclick="switchTab('driver')">تسجيل السواقين</button>
-    <button type="button" class="tab-btn" onclick="switchTab('admin')">Admin</button>
+    <button type="button" class="tab-btn active" id="tabDriverBtn" onclick="switchTab('driver')">تسجيل السواقين</button>
+    <button type="button" class="tab-btn" id="tabAdminBtn" onclick="handleAdminTabClick()">🔒 Admin</button>
   </div>
 
   <div id="driverTab">
@@ -130,7 +130,7 @@
 
     <div class="saved-receipt hidden" id="savedReceiptBox">
       <div class="saved-receipt-head">
-        <span>✅ تم الحفظ 100% — شكل السطر المسجل:</span>
+        <span>✅ تمام، اتسجلت — شكل السطر المسجل:</span>
         <button type="button" class="copy-mini" onclick="copyLastReceipt()">نسخ</button>
       </div>
       <div class="saved-receipt-line" id="savedReceiptLine"></div>
@@ -139,15 +139,19 @@
 
   <div id="adminTab" class="hidden">
     <div class="card" style="margin-top:0;">
-      <h4 id="adminTabTitle">دخول Admin</h4>
-      <label style="margin-top:0;">الرقم السري لـ Admin</label>
-      <input type="password" id="adminPin" placeholder="أدخل الرقم السري">
+      <h4 id="adminTabTitle">
+        <span>لوحة Admin</span>
+        <button type="button" class="sync-btn" onclick="lockAdmin()">قفل الصفحة</button>
+      </h4>
+      <div style="font-size:12px;color:var(--muted);">تم التحقق من الرقم السري بنجاح.</div>
     </div>
+
     <div class="card">
       <h4>تحديث أسعار اليوم</h4>
       <div id="pricesEditor"></div>
       <button type="button" class="btn btn-red" id="savePricesBtn" onclick="savePrices()">تحديث الأسعار للسواقين</button>
     </div>
+
     <div class="card">
       <h4>عهدة السواقين</h4>
       <div class="row">
@@ -160,19 +164,22 @@
       <button type="button" class="btn btn-outline" onclick="loadTodayCustody()">عرض عهد اليوم</button>
       <div id="custodyList" class="custody-list"></div>
     </div>
+
     <div class="card">
       <h4>تقرير نهاية اليوم</h4>
       <label>بريد إرسال شيت الإكسل (اختياري)</label>
       <input type="email" id="reportEmail" placeholder="يُترك فارغاً لاستخدام الإيميل الافتراضي">
       <button type="button" class="btn btn-dark" id="sendReportBtn" onclick="sendExcelNow()">إرسال شيت إكسل اليوم للجيميل الآن</button>
     </div>
+
     <div class="msg" id="adminMsg"></div>
   </div>
 </div>
 
+<!-- Pop-up العام -->
 <div class="modal-backdrop" id="popupModal" onclick="closePopupOnBackdrop(event)">
   <div class="modal-card">
-    <div class="modal-badge ok" id="popupBadge">تم الحفظ 100%</div>
+    <div class="modal-badge ok" id="popupBadge">تمام، اتسجلت</div>
     <h3 class="modal-title" id="popupTitle">تأكيد العملية</h3>
     <div class="modal-body" id="popupBody"></div>
     <div class="modal-row hidden" id="popupRow"></div>
@@ -180,15 +187,32 @@
   </div>
 </div>
 
+<!-- Pop-up دخول Admin -->
+<div class="modal-backdrop" id="adminAuthModal" onclick="closeAuthOnBackdrop(event)">
+  <div class="modal-card">
+    <div class="modal-badge err">دخول محمي</div>
+    <h3 class="modal-title">الرقم السري لـ Admin</h3>
+    <div class="modal-body">اكتب الرقم السري لفتح صفحة الأدمن.</div>
+    <label style="margin-top:10px;">الرقم السري</label>
+    <input type="password" id="authPinInput" placeholder="أدخل الرقم السري" onkeydown="if(event.key==='Enter') unlockAdmin()">
+    <div class="msg" id="authMsg"></div>
+    <div class="modal-actions">
+      <button type="button" class="btn btn-red" id="unlockAdminBtn" onclick="unlockAdmin()">دخول</button>
+      <button type="button" class="btn btn-outline" onclick="closeAdminAuth()">إلغاء</button>
+    </div>
+  </div>
+</div>
+
 <script>
   const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx55RqvSSkvvH-ex4vvEeGkX9ek69FCKmNPUWOMckedUWREHVK1vVRJx2RRez8-sGvu/exec";
   const DRIVER_PREFS_KEY = "strawberry_driver_prefs_v1";
-  const CARTON_TYPES = ["أوروبي", "عراقي", "عربي محسن", "محسن"];
+  const CARTON_TYPES = ["أوروبي", "عراقي", "عربي محسن"];
 
   let pricesData = [];
   let lastSubmitFingerprint = "";
   let lastSubmitTime = 0;
   let lastSavedReceiptText = "";
+  let adminPinVerified = "";
 
   document.getElementById('todayDate').innerText = new Date().toLocaleDateString('ar-EG', {
     weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
@@ -200,7 +224,7 @@
     if (t.includes('محلي')) return 'محلي';
     if (t.includes('أوروبي') || t.includes('اوروبي')) return 'أوروبي';
     if (t.includes('عراقي')) return 'عراقي';
-    if (t.includes('محسن') || t.includes('عربي')) return 'عربي محسن';
+    if (t.includes('محسن') || t.includes('عربي') || t.includes('كراتين') || t.includes('كراتيه')) return 'عربي محسن';
     return t;
   }
 
@@ -217,30 +241,69 @@
   function calcEffectiveQty(typeName, rawQty) {
     const q = Number(rawQty) || 0;
     if (isLocalOrSortType(typeName)) {
-      return {
-        mode: 'baskets_14kg',
-        baskets: q,
-        netKg: q * 14,
-        billableQty: q * 14,
-        unitText: 'كجم صافي'
-      };
+      return { mode: 'baskets_14kg', baskets: q, netKg: q * 14, billableQty: q * 14, unitText: 'كجم صافي' };
     }
     if (isCartonType(typeName)) {
-      return {
-        mode: 'cartons',
-        cartons: q,
-        netKg: 0,
-        billableQty: q,
-        unitText: 'كرتونة'
-      };
+      return { mode: 'cartons', cartons: q, netKg: 0, billableQty: q, unitText: 'كرتونة' };
     }
     return { mode: 'direct', billableQty: q, unitText: 'كرتونة' };
+  }
+
+  function handleAdminTabClick() {
+    if (adminPinVerified) {
+      switchTab('admin');
+      return;
+    }
+    document.getElementById('authPinInput').value = '';
+    document.getElementById('authMsg').innerText = '';
+    document.getElementById('adminAuthModal').classList.add('show');
+    setTimeout(() => document.getElementById('authPinInput').focus(), 80);
+  }
+
+  function closeAdminAuth() { document.getElementById('adminAuthModal').classList.remove('show'); }
+  function closeAuthOnBackdrop(e) { if (e.target.id === 'adminAuthModal') closeAdminAuth(); }
+
+  function lockAdmin() {
+    adminPinVerified = '';
+    switchTab('driver');
+  }
+
+  async function unlockAdmin() {
+    const pin = document.getElementById('authPinInput').value.trim();
+    const authMsg = document.getElementById('authMsg');
+    if (!pin) { setMsg(authMsg, 'أدخل الرقم السري أولاً.', 'err'); return; }
+    const btn = document.getElementById('unlockAdminBtn');
+    btn.disabled = true;
+    setMsg(authMsg, 'جاري التحقق...', 'info');
+    try {
+      const res = await fetch(SCRIPT_URL, {
+        method: 'POST',
+        body: JSON.stringify({ action: 'getTodayCustody', pin })
+      });
+      const data = await res.json();
+      if (data.status === 'success') {
+        adminPinVerified = pin;
+        closeAdminAuth();
+        switchTab('admin');
+        if (Array.isArray(data.items)) {
+          const box = document.getElementById('custodyList');
+          box.innerHTML = data.items.length
+            ? data.items.map(it => `<div class="custody-item"><span>${it.driverName} ${it.note ? '(' + it.note + ')' : ''}</span><strong>${it.amount} جنيه</strong></div>`).join('') + `<div class="custody-total">إجمالي العهد اليوم: ${data.total} جنيه</div>`
+            : '<div style="color:#6e6265;margin-top:6px;">لا توجد عهد مسجلة اليوم.</div>';
+        }
+      } else {
+        setMsg(authMsg, data.message || 'الرقم السري غير صحيح.', 'err');
+      }
+    } catch (e) {
+      setMsg(authMsg, 'تعذر التحقق من الاتصال.', 'err');
+    }
+    btn.disabled = false;
   }
 
   function openPopup({ type = 'ok', title, body, rowText = '', okText = 'تمام، فهمت' }) {
     const badge = document.getElementById('popupBadge');
     badge.className = 'modal-badge ' + (type === 'err' ? 'err' : 'ok');
-    badge.innerText = type === 'err' ? 'تنبيه' : 'تم الحفظ 100%';
+    badge.innerText = type === 'err' ? 'تنبيه' : 'تمام، اتسجلت';
     document.getElementById('popupTitle').innerText = title;
     document.getElementById('popupBody').innerText = body;
     const rowEl = document.getElementById('popupRow');
@@ -327,7 +390,9 @@
           const unit = isLocalOrSortType(displayType) ? 'كيلو' : 'كرتونة';
           return { ...p, type: displayType, unit };
         });
-        if (data.adminName) document.getElementById('adminTabTitle').innerText = 'Admin — ' + data.adminName;
+        if (data.adminName) {
+          document.getElementById('adminTabTitle').firstElementChild.textContent = 'Admin — ' + data.adminName;
+        }
         renderDropdown();
         renderAdminEditor();
         dot.style.background = '#1f8a70';
@@ -473,8 +538,8 @@
         lastSavedReceiptText = rowText;
         document.getElementById('savedReceiptLine').innerText = rowText;
         document.getElementById('savedReceiptBox').classList.remove('hidden');
-        setMsg(msg, '✅ تم الحفظ 100% — السطر اتسجل في الشيت.', 'ok');
-        openPopup({ type: 'ok', title: 'العملية اتحفظت بنجاح', body: 'تقدر تطمّن السواق إن السطر وصل للشيت بالبيانات دي:', rowText });
+        setMsg(msg, '✅ تمام، اتسجلت.', 'ok');
+        openPopup({ type: 'ok', title: 'تمام، اتسجلت.', body: 'شكل السطر اللي وصل للشيت:', rowText });
 
         document.getElementById('farmerName').value = '';
         document.getElementById('qty').value = '';
@@ -493,9 +558,9 @@
   }
 
   async function savePrices() {
-    const pin = document.getElementById('adminPin').value;
+    const pin = adminPinVerified;
     const msg = document.getElementById('adminMsg');
-    if (!pin) { setMsg(msg, 'أدخل الرقم السري أولاً', 'err'); return; }
+    if (!pin) { handleAdminTabClick(); return; }
     const updated = pricesData.map((_, i) => ({
       type: document.getElementById(`pType_${i}`).value,
       price: Math.max(0, Number(normalizeNumber(document.getElementById(`pVal_${i}`).value)) || 0),
@@ -514,12 +579,13 @@
   }
 
   async function addCustody() {
-    const pin = document.getElementById('adminPin').value;
+    const pin = adminPinVerified;
     const driverName = document.getElementById('custodyDriver').value.trim();
     const amount = parseFloat(normalizeNumber(document.getElementById('custodyAmount').value));
     const note = document.getElementById('custodyNote').value.trim();
     const msg = document.getElementById('adminMsg');
-    if (!pin || !driverName || !amount || amount <= 0) { setMsg(msg, 'أدخل الرقم السري واسم السواق والمبلغ.', 'err'); return; }
+    if (!pin) { handleAdminTabClick(); return; }
+    if (!driverName || !amount || amount <= 0) { setMsg(msg, 'أدخل اسم السواق والمبلغ.', 'err'); return; }
     const btn = document.getElementById('custodyBtn');
     btn.disabled = true;
     try {
@@ -532,10 +598,10 @@
   }
 
   async function loadTodayCustody() {
-    const pin = document.getElementById('adminPin').value;
+    const pin = adminPinVerified;
     const msg = document.getElementById('adminMsg');
     const box = document.getElementById('custodyList');
-    if (!pin) { setMsg(msg, 'أدخل الرقم السري أولاً', 'err'); return; }
+    if (!pin) { handleAdminTabClick(); return; }
     try {
       const res = await fetch(SCRIPT_URL, { method: 'POST', body: JSON.stringify({ action: 'getTodayCustody', pin }) });
       const data = await res.json();
@@ -546,10 +612,10 @@
   }
 
   async function sendExcelNow() {
-    const pin = document.getElementById('adminPin').value;
+    const pin = adminPinVerified;
     const email = document.getElementById('reportEmail').value.trim();
     const msg = document.getElementById('adminMsg');
-    if (!pin) { setMsg(msg, 'أدخل الرقم السري أولاً', 'err'); return; }
+    if (!pin) { handleAdminTabClick(); return; }
     const btn = document.getElementById('sendReportBtn');
     btn.disabled = true;
     setMsg(msg, 'جاري تجهيز وإرسال ملف الإكسل...', 'info');
@@ -563,11 +629,14 @@
   }
 
   function switchTab(tab) {
+    if (tab === 'admin' && !adminPinVerified) {
+      handleAdminTabClick();
+      return;
+    }
     document.getElementById('driverTab').classList.toggle('hidden', tab !== 'driver');
     document.getElementById('adminTab').classList.toggle('hidden', tab !== 'admin');
-    const btns = document.querySelectorAll('.tab-btn');
-    btns[0].classList.toggle('active', tab === 'driver');
-    btns[1].classList.toggle('active', tab === 'admin');
+    document.getElementById('tabDriverBtn').classList.toggle('active', tab === 'driver');
+    document.getElementById('tabAdminBtn').classList.toggle('active', tab === 'admin');
   }
 
   loadDriverPrefs();
