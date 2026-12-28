@@ -58,7 +58,10 @@
     .num-input { direction: ltr; text-align: left; font-weight: 600; }
     .row { display: flex; gap: 10px; }
     .row > div { flex: 1; min-width: 0; }
-    .driver-meta { display: flex; justify-content: space-between; align-items: center; margin-top: 7px; font-size: 12px; color: var(--green); font-weight: 600; }
+    .driver-meta { display: flex; justify-content: space-between; align-items: center; margin-top: 7px; font-size: 12px; color: var(--green); font-weight: 600; gap: 8px; flex-wrap: wrap; }
+    .driver-auth-badge { font-size: 12px; font-weight: 700; padding: 5px 10px; border-radius: 10px; margin-top: 6px; display: inline-block; }
+    .driver-auth-badge.ok { background: #e8f7f2; color: #166854; }
+    .driver-auth-badge.err { background: #fdecef; color: #9e142b; }
     .link-btn { background: none; border: none; color: var(--primary); text-decoration: underline; cursor: pointer; font-size: 12px; font-weight: 700; padding: 0; }
     .weight-note { margin-top: 8px; background: #eefaf5; border: 1px solid #bce8d7; color: #145c4b; border-radius: 12px; padding: 9px 12px; font-size: 13px; font-weight: 700; line-height: 1.6; }
     .price-box { background: linear-gradient(145deg, #fff5f7, #ffecee); border: 1.5px solid #f5c2ca; padding: 16px; border-radius: 18px; margin: 16px 0 12px; text-align: center; }
@@ -84,6 +87,7 @@
     .custody-list { margin-top: 12px; font-size: 13px; }
     .custody-item { display: flex; justify-content: space-between; align-items: center; gap: 8px; background: #fff; padding: 9px 12px; border-radius: 11px; border: 1px solid var(--border); margin-bottom: 7px; }
     .custody-total { font-weight: 800; color: var(--primary); text-align: left; margin-top: 8px; font-size: 14px; }
+    .mini-del { border: 1px solid #f2cbd2; background: #fff0f2; color: var(--primary-dark); border-radius: 8px; padding: 4px 9px; font-size: 12px; font-weight: 700; cursor: pointer; }
     .modal-backdrop { position: fixed; inset: 0; background: rgba(24, 15, 18, 0.55); backdrop-filter: blur(3px); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 999; opacity: 0; pointer-events: none; transition: opacity 0.18s ease; }
     .modal-backdrop.show { opacity: 1; pointer-events: auto; }
     .modal-card { width: 100%; max-width: 420px; background: #fff; border-radius: 22px; border: 1px solid var(--border); padding: 20px 18px; }
@@ -124,13 +128,27 @@
 
   <div id="driverTab">
     <div class="row">
-      <div><label>اسم السواق</label><input type="text" id="driverName" placeholder="مثال: محمد علي" oninput="saveDriverPrefs()"></div>
-      <div><label>رقم العربية</label><input type="text" id="carNumber" placeholder="مثال: ق ن ط 123" oninput="saveDriverPrefs()"></div>
+      <div><label>اسم السواق</label><input type="text" id="driverName" list="driversDatalist" placeholder="مثال: طارق" oninput="onDriverInput()"></div>
+      <div><label>رقم العربية</label><input type="text" id="carNumber" list="carsDatalist" placeholder="مثال: 4ط1" oninput="onDriverInput()"></div>
     </div>
-    <div class="driver-meta"><span id="savedDriverStatus"></span><button type="button" class="link-btn" onclick="clearDriverPrefs()">تغيير السواق / العربية</button></div>
+    <datalist id="driversDatalist"></datalist>
+    <datalist id="carsDatalist"></datalist>
+    <div class="driver-meta">
+      <span id="savedDriverStatus"></span>
+      <button type="button" class="link-btn" onclick="clearDriverPrefs()">تغيير السواق / العربية</button>
+    </div>
+    <div id="driverAuthStatus" class="driver-auth-badge hidden"></div>
 
-    <label>اسم الفلاح / المزارع</label>
-    <input type="text" id="farmerName" list="farmersDatalist" placeholder="اكتب اسم المزارع" oninput="filterFarmerSuggestions()">
+    <div class="row">
+      <div>
+        <label>رقم تليفون الفلاح</label>
+        <input type="tel" class="num-input" id="farmerPhone" placeholder="010xxxxxxxx" onblur="lookupFarmerByPhone('entry')" onchange="lookupFarmerByPhone('entry')">
+      </div>
+      <div>
+        <label>اسم الفلاح / المزارع</label>
+        <input type="text" id="farmerName" list="farmersDatalist" placeholder="اكتب اسم المزارع" oninput="filterFarmerSuggestions()">
+      </div>
+    </div>
     <datalist id="farmersDatalist"></datalist>
     <div class="driver-meta" id="farmerChips" style="justify-content:flex-start;gap:6px;flex-wrap:wrap;"></div>
 
@@ -165,9 +183,17 @@
     <div class="card">
       <h4>عهدة البرانيك للفلاح (تنزيل فوارغ)</h4>
       <div class="row">
-        <div><label>اسم الفلاح</label><input type="text" id="dropFarmerName" list="farmersDatalist" placeholder="اكتب اسم الفلاح"></div>
-        <div><label>عدد البرانيك المنزلة</label><input type="text" inputmode="decimal" class="num-input" id="dropBasketsQty" placeholder="100" oninput="handleDecimalInput(this)"></div>
+        <div>
+          <label>رقم تليفون الفلاح</label>
+          <input type="tel" class="num-input" id="dropFarmerPhone" placeholder="010xxxxxxxx" onblur="lookupFarmerByPhone('drop')" onchange="lookupFarmerByPhone('drop')">
+        </div>
+        <div>
+          <label>اسم الفلاح</label>
+          <input type="text" id="dropFarmerName" list="farmersDatalist" placeholder="اكتب اسم الفلاح">
+        </div>
       </div>
+      <label>عدد البرانيك المنزلة</label>
+      <input type="text" inputmode="decimal" class="num-input" id="dropBasketsQty" placeholder="100" oninput="handleDecimalInput(this)">
       <button type="button" class="btn btn-outline" id="dropBasketBtn" onclick="submitBasketDrop()">تسجيل تنزيل البرانيك</button>
       <div class="custody-list" id="driverFarmerBalance"></div>
     </div>
@@ -188,6 +214,17 @@
         <button type="button" class="sync-btn" onclick="lockAdmin()">قفل الصفحة</button>
       </h4>
       <div style="font-size:12px;color:var(--muted);">تم التحقق من الرقم السري بنجاح.</div>
+    </div>
+
+    <div class="card">
+      <h4>السواقين والعربيات المعتمدة</h4>
+      <div class="row">
+        <div><label>اسم السواق</label><input type="text" id="newDriverName" placeholder="مثال: طارق"></div>
+        <div><label>رقم العربية</label><input type="text" id="newDriverCar" placeholder="مثال: 4ط1"></div>
+      </div>
+      <button type="button" class="btn btn-outline" onclick="addAllowedDriver()">إضافة للقائمة</button>
+      <div id="allowedDriversList" class="custody-list"></div>
+      <button type="button" class="btn btn-red" id="saveDriversBtn" onclick="saveAllowedDrivers()">حفظ قائمة السواقين المعتمدة</button>
     </div>
 
     <div class="card">
@@ -224,6 +261,14 @@
       <button type="button" class="btn btn-dark" id="sendReportBtn" onclick="sendExcelNow()">إرسال شيت إكسل اليوم للجيميل الآن</button>
     </div>
 
+    <div class="card" style="border-color:#f2cbd2;background:#fff8f9;">
+      <h4 style="color:var(--primary-dark);">مسح جميع المعاملات</h4>
+      <div style="font-size:12px;color:var(--muted);line-height:1.6;">
+        يمسح بيانات العمليات والعهد والبرانيك نهائياً. سيُطلب منك إدخال الباسورد مرة أخرى للتأكيد.
+      </div>
+      <button type="button" class="btn btn-red" id="openDeleteAllBtn" onclick="openDeleteAllModal()">مسح جميع المعاملات</button>
+    </div>
+
     <div class="msg" id="adminMsg"></div>
   </div>
 </div>
@@ -255,13 +300,32 @@
   </div>
 </div>
 
+<!-- Pop-up تأكيد مسح جميع المعاملات بالباسورد -->
+<div class="modal-backdrop" id="deleteConfirmModal" onclick="closeDeleteModalOnBackdrop(event)">
+  <div class="modal-card">
+    <div class="modal-badge err">تحذير نهائي</div>
+    <h3 class="modal-title">تأكيد مسح جميع المعاملات</h3>
+    <div class="modal-body">اكتب الرقم السري لـ Admin مرة أخرى لتأكيد المسح النهائي.</div>
+    <label style="margin-top:10px;">إعادة كتابة الرقم السري</label>
+    <input type="password" id="deletePinInput" placeholder="أدخل الرقم السري للتأكيد" onkeydown="if(event.key==='Enter') confirmClearAllTransactions()">
+    <div class="msg" id="deleteAuthMsg"></div>
+    <div class="modal-actions">
+      <button type="button" class="btn btn-red" id="confirmDeleteAllBtn" onclick="confirmClearAllTransactions()">تأكيد المسح الآن</button>
+      <button type="button" class="btn btn-outline" onclick="closeDeleteModal()">إلغاء</button>
+    </div>
+  </div>
+</div>
+
 <script>
   const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx55RqvSSkvvH-ex4vvEeGkX9ek69FCKmNPUWOMckedUWREHVK1vVRJx2RRez8-sGvu/exec";
   const DRIVER_PREFS_KEY = "strawberry_driver_prefs_v1";
   const FARMERS_CACHE_KEY = "strawberry_farmers_v1";
+  const PHONE_MAP_KEY = "strawberry_phone_farmers_v1";
+  const ALLOWED_DRIVERS_KEY = "strawberry_allowed_drivers_v1";
   const CARTON_TYPES = ["أوروبي", "عراقي", "عربي محسن"];
 
   let pricesData = [];
+  let allowedDrivers = [];
   let lastSubmitFingerprint = "";
   let lastSubmitTime = 0;
   let lastSavedReceiptText = "";
@@ -270,6 +334,171 @@
   document.getElementById('todayDate').innerText = new Date().toLocaleDateString('ar-EG', {
     weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
   });
+
+  function normText(v) {
+    return String(v || '').trim().replace(/\s+/g, ' ').toLowerCase();
+  }
+
+  function loadCachedAllowedDrivers() {
+    try {
+      const arr = JSON.parse(localStorage.getItem(ALLOWED_DRIVERS_KEY) || '[]');
+      if (Array.isArray(arr)) allowedDrivers = arr;
+    } catch (_) {}
+  }
+
+  function saveCachedAllowedDrivers(list) {
+    allowedDrivers = Array.isArray(list) ? list : [];
+    localStorage.setItem(ALLOWED_DRIVERS_KEY, JSON.stringify(allowedDrivers));
+    renderAllowedDriversUI();
+  }
+
+  function renderAllowedDriversUI() {
+    const dlNames = document.getElementById('driversDatalist');
+    const dlCars = document.getElementById('carsDatalist');
+    const uniqueNames = Array.from(new Set(allowedDrivers.map(d => d.driverName).filter(Boolean)));
+    const uniqueCars = Array.from(new Set(allowedDrivers.map(d => d.carNumber).filter(Boolean)));
+    if (dlNames) dlNames.innerHTML = uniqueNames.map(n => `<option value="${n.replace(/"/g, '&quot;')}"></option>`).join('');
+    if (dlCars) dlCars.innerHTML = uniqueCars.map(c => `<option value="${c.replace(/"/g, '&quot;')}"></option>`).join('');
+
+    const box = document.getElementById('allowedDriversList');
+    if (!box) return;
+    if (!allowedDrivers.length) {
+      box.innerHTML = '<div style="color:#6e6265;margin-top:6px;">لا يوجد سواقين معتمدين بعد. أضف سواقاً وعربيته بالأعلى.</div>';
+      return;
+    }
+    box.innerHTML = allowedDrivers.map((d, idx) =>
+      `<div class="custody-item">
+        <span><strong>${d.driverName}</strong> — عربية: <strong>${d.carNumber}</strong></span>
+        <button type="button" class="mini-del" onclick="removeAllowedDriver(${idx})">حذف</button>
+      </div>`
+    ).join('');
+  }
+
+  function addAllowedDriver() {
+    const name = document.getElementById('newDriverName').value.trim();
+    const car = document.getElementById('newDriverCar').value.trim();
+    if (!name || !car) {
+      setMsg(document.getElementById('adminMsg'), 'أدخل اسم السواق ورقم العربية.', 'err');
+      return;
+    }
+    const exists = allowedDrivers.some(d => normText(d.driverName) === normText(name) && normText(d.carNumber) === normText(car));
+    if (!exists) {
+      allowedDrivers.push({ driverName: name, carNumber: car });
+      saveCachedAllowedDrivers(allowedDrivers);
+    }
+    document.getElementById('newDriverName').value = '';
+    document.getElementById('newDriverCar').value = '';
+  }
+
+  function removeAllowedDriver(idx) {
+    allowedDrivers.splice(idx, 1);
+    saveCachedAllowedDrivers(allowedDrivers);
+  }
+
+  async function saveAllowedDrivers() {
+    const pin = adminPinVerified;
+    const msg = document.getElementById('adminMsg');
+    if (!pin) { handleAdminTabClick(); return; }
+    const btn = document.getElementById('saveDriversBtn');
+    btn.disabled = true;
+    setMsg(msg, 'جاري حفظ قائمة السواقين...', 'info');
+    try {
+      const res = await fetch(SCRIPT_URL, {
+        method: 'POST',
+        body: JSON.stringify({ action: 'updateDrivers', pin, drivers: allowedDrivers })
+      });
+      const data = await res.json();
+      setMsg(msg, data.message || 'تم الحفظ', data.status === 'success' ? 'ok' : 'err');
+      if (data.status === 'success') {
+        saveCachedAllowedDrivers(allowedDrivers);
+        validateCurrentDriver();
+        openPopup({ type: 'ok', title: 'تم التحديث', body: 'تم اعتماد قائمة السواقين والعربيات.' });
+      }
+    } catch (_) {
+      setMsg(msg, '❌ تعذر حفظ القائمة في السكريبت.', 'err');
+    }
+    btn.disabled = false;
+  }
+
+  function isDriverAuthorized(driverName, carNumber) {
+    if (!allowedDrivers.length) return false;
+    const nName = normText(driverName);
+    const nCar = normText(carNumber);
+    if (!nName || !nCar) return false;
+    return allowedDrivers.some(d => normText(d.driverName) === nName && normText(d.carNumber) === nCar);
+  }
+
+  function validateCurrentDriver() {
+    const d = document.getElementById('driverName').value.trim();
+    const c = document.getElementById('carNumber').value.trim();
+    const badge = document.getElementById('driverAuthStatus');
+    if (!d && !c) {
+      badge.className = 'driver-auth-badge hidden';
+      badge.textContent = '';
+      return false;
+    }
+    if (!allowedDrivers.length) {
+      badge.className = 'driver-auth-badge err';
+      badge.textContent = '⚠️ لم يتم تحميل قائمة السواقين المعتمدة بعد.';
+      return false;
+    }
+    if (isDriverAuthorized(d, c)) {
+      badge.className = 'driver-auth-badge ok';
+      badge.textContent = '✅ سواق وعربية معتمدان من الأدمن';
+      return true;
+    }
+    badge.className = 'driver-auth-badge err';
+    badge.textContent = '❌ هذا السواق أو رقم العربية غير معتمد من الأدمن — لن يتم التسجيل';
+    return false;
+  }
+
+  function onDriverInput() {
+    saveDriverPrefs();
+    validateCurrentDriver();
+  }
+
+  function cleanPhone(val) {
+    const map = { '٠':'0','١':'1','٢':'2','٣':'3','٤':'4','٥':'5','٦':'6','٧':'7','٨':'8','٩':'9' };
+    return String(val || '').replace(/[٠-٩]/g, ch => map[ch]).replace(/\D/g, '').trim();
+  }
+
+  function getPhoneMap() {
+    try { return JSON.parse(localStorage.getItem(PHONE_MAP_KEY) || '{}'); } catch (_) { return {}; }
+  }
+
+  function savePhoneFarmer(phone, name) {
+    const p = cleanPhone(phone);
+    const n = String(name || '').trim();
+    if (!p || !n) return;
+    const map = getPhoneMap();
+    map[p] = n;
+    localStorage.setItem(PHONE_MAP_KEY, JSON.stringify(map));
+    saveFarmerSuggestion(n);
+  }
+
+  async function lookupFarmerByPhone(target) {
+    const phoneInput = document.getElementById(target === 'drop' ? 'dropFarmerPhone' : 'farmerPhone');
+    const nameInput = document.getElementById(target === 'drop' ? 'dropFarmerName' : 'farmerName');
+    const phone = cleanPhone(phoneInput.value);
+    phoneInput.value = phone;
+    if (!phone) return;
+
+    const map = getPhoneMap();
+    if (map[phone]) nameInput.value = map[phone];
+
+    try {
+      const res = await fetch(SCRIPT_URL, {
+        method: 'POST',
+        body: JSON.stringify({ action: 'getFarmerByPhone', farmerPhone: phone })
+      });
+      const data = await res.json();
+      if (data.status === 'success' && data.found && data.farmerName) {
+        nameInput.value = data.farmerName;
+        savePhoneFarmer(phone, data.farmerName);
+        await refreshFarmerBalance(data.farmerName, phone);
+      }
+    } catch (_) {}
+  }
 
   function normalizeTypeLabel(rawType) {
     const t = String(rawType || '').trim();
@@ -294,7 +523,7 @@
   function calcEffectiveQty(typeName, rawQty) {
     const q = Number(rawQty) || 0;
     if (isLocalOrSortType(typeName)) {
-      return { mode: 'baskets_14kg', baskets: q, netKg: q * 14, billableQty: q * 14, unitText: 'كجم صافي' };
+      return { mode: 'baskets_14kg', baskets: q, netKg: q * 14, billableQty: q * 14, unitText: 'كيلو' };
     }
     if (isCartonType(typeName)) {
       return { mode: 'cartons', cartons: q, netKg: 0, billableQty: q, unitText: 'كرتونة' };
@@ -306,9 +535,7 @@
     try {
       const arr = JSON.parse(localStorage.getItem(FARMERS_CACHE_KEY) || "[]");
       return Array.isArray(arr) ? arr : [];
-    } catch (_) {
-      return [];
-    }
+    } catch (_) { return []; }
   }
 
   function saveFarmerSuggestion(name) {
@@ -330,10 +557,8 @@
       const matches = q ? list.filter(n => n.includes(q)) : list;
       dl.innerHTML = matches.slice(0, 25).map(n => `<option value="${n.replace(/"/g, "&quot;")}"></option>`).join("");
     }
-
     if (chips) {
-      const quick = list.slice(0, 4);
-      chips.innerHTML = quick.map(n =>
+      chips.innerHTML = list.slice(0, 4).map(n =>
         `<button type="button" class="sync-btn" style="padding:4px 9px;font-size:11px;" onclick="pickFarmer('${n.replace(/'/g, "\\'")}')">${n}</button>`
       ).join("");
     }
@@ -341,19 +566,23 @@
 
   function pickFarmer(name) {
     document.getElementById("farmerName").value = name;
-    const dropInput = document.getElementById("dropFarmerName");
-    if (dropInput) dropInput.value = name;
+    document.getElementById("dropFarmerName").value = name;
   }
 
   function filterFarmerSuggestions() {
     renderFarmerSuggestions(document.getElementById("farmerName").value);
   }
 
+  function switchTab(tab) {
+    const isAdmin = tab === 'admin';
+    document.getElementById('driverTab').classList.toggle('hidden', isAdmin);
+    document.getElementById('adminTab').classList.toggle('hidden', !isAdmin);
+    document.getElementById('tabDriverBtn').classList.toggle('active', !isAdmin);
+    document.getElementById('tabAdminBtn').classList.toggle('active', isAdmin);
+  }
+
   function handleAdminTabClick() {
-    if (adminPinVerified) {
-      switchTab('admin');
-      return;
-    }
+    if (adminPinVerified) { switchTab('admin'); return; }
     document.getElementById('authPinInput').value = '';
     document.getElementById('authMsg').innerText = '';
     document.getElementById('adminAuthModal').classList.add('show');
@@ -362,11 +591,7 @@
 
   function closeAdminAuth() { document.getElementById('adminAuthModal').classList.remove('show'); }
   function closeAuthOnBackdrop(e) { if (e.target.id === 'adminAuthModal') closeAdminAuth(); }
-
-  function lockAdmin() {
-    adminPinVerified = '';
-    switchTab('driver');
-  }
+  function lockAdmin() { adminPinVerified = ''; switchTab('driver'); }
 
   async function unlockAdmin() {
     const pin = document.getElementById('authPinInput').value.trim();
@@ -376,15 +601,13 @@
     btn.disabled = true;
     setMsg(authMsg, 'جاري التحقق...', 'info');
     try {
-      const res = await fetch(SCRIPT_URL, {
-        method: 'POST',
-        body: JSON.stringify({ action: 'getTodayCustody', pin })
-      });
+      const res = await fetch(SCRIPT_URL, { method: 'POST', body: JSON.stringify({ action: 'getTodayCustody', pin }) });
       const data = await res.json();
       if (data.status === 'success') {
         adminPinVerified = pin;
         closeAdminAuth();
         switchTab('admin');
+        renderAllowedDriversUI();
         if (Array.isArray(data.items)) {
           const box = document.getElementById('custodyList');
           box.innerHTML = data.items.length
@@ -395,10 +618,64 @@
       } else {
         setMsg(authMsg, data.message || 'الرقم السري غير صحيح.', 'err');
       }
-    } catch (e) {
-      setMsg(authMsg, 'تعذر التحقق من الاتصال.', 'err');
-    }
+    } catch (e) { setMsg(authMsg, 'تعذر التحقق من الاتصال.', 'err'); }
     btn.disabled = false;
+  }
+
+  function openDeleteAllModal() {
+    if (!adminPinVerified) {
+      handleAdminTabClick();
+      return;
+    }
+    document.getElementById('deletePinInput').value = '';
+    document.getElementById('deleteAuthMsg').innerText = '';
+    document.getElementById('deleteConfirmModal').classList.add('show');
+    setTimeout(() => document.getElementById('deletePinInput').focus(), 80);
+  }
+
+  function closeDeleteModal() {
+    document.getElementById('deleteConfirmModal').classList.remove('show');
+  }
+
+  function closeDeleteModalOnBackdrop(e) {
+    if (e.target.id === 'deleteConfirmModal') closeDeleteModal();
+  }
+
+  async function confirmClearAllTransactions() {
+    const pin = document.getElementById('deletePinInput').value.trim();
+    const authMsg = document.getElementById('deleteAuthMsg');
+    const adminMsg = document.getElementById('adminMsg');
+    if (!pin) {
+      setMsg(authMsg, 'اكتب الرقم السري أولاً لتأكيد المسح.', 'err');
+      return;
+    }
+
+    const btn = document.getElementById('confirmDeleteAllBtn');
+    btn.disabled = true;
+    setMsg(authMsg, 'جاري التحقق والمسح...', 'info');
+
+    try {
+      const res = await fetch(SCRIPT_URL, {
+        method: 'POST',
+        body: JSON.stringify({ action: 'clearAllTransactions', pin })
+      });
+      const data = await res.json();
+      if (data.status === 'success') {
+        adminPinVerified = pin;
+        closeDeleteModal();
+        document.getElementById('custodyList').innerHTML = '';
+        document.getElementById('driverCountersBox').innerHTML = '';
+        document.getElementById('driverFarmerBalance').innerHTML = '';
+        setMsg(adminMsg, data.message || 'تم مسح جميع المعاملات بنجاح.', 'ok');
+        openPopup({ type: 'ok', title: 'تم المسح', body: data.message || 'تم مسح جميع المعاملات بنجاح.' });
+      } else {
+        setMsg(authMsg, data.message || 'الرقم السري غير صحيح.', 'err');
+      }
+    } catch (_) {
+      setMsg(authMsg, 'تعذر الاتصال بالسكريبت.', 'err');
+    } finally {
+      btn.disabled = false;
+    }
   }
 
   function openPopup({ type = 'ok', title, body, rowText = '', okText = 'تمام، فهمت' }) {
@@ -469,6 +746,7 @@
     document.getElementById('driverName').value = '';
     document.getElementById('carNumber').value = '';
     updateSavedDriverStatus();
+    validateCurrentDriver();
   }
 
   function updateSavedDriverStatus() {
@@ -491,11 +769,15 @@
           const unit = isLocalOrSortType(displayType) ? 'كيلو' : 'كرتونة';
           return { ...p, type: displayType, unit };
         });
+        if (Array.isArray(data.drivers)) {
+          saveCachedAllowedDrivers(data.drivers);
+        }
         if (data.adminName) {
           document.getElementById('adminTabTitle').firstElementChild.textContent = 'Admin — ' + data.adminName;
         }
         renderDropdown();
         renderAdminEditor();
+        validateCurrentDriver();
         dot.style.background = '#1f8a70';
         statusEl.innerText = data.lastUpdated ? 'آخر تحديث: ' + data.lastUpdated : 'الأسعار جاهزة';
       }
@@ -577,11 +859,18 @@
   async function submitEntry() {
     const driverName = document.getElementById('driverName').value.trim();
     const carNumber = document.getElementById('carNumber').value.trim();
+    const farmerPhone = cleanPhone(document.getElementById('farmerPhone').value);
     const farmerName = document.getElementById('farmerName').value.trim();
     const qty = parseFloat(normalizeNumber(document.getElementById('qty').value));
     const notes = document.getElementById('notes').value.trim();
     const idx = document.getElementById('typeSelect').value;
     const msg = document.getElementById('driverMsg');
+
+    if (!validateCurrentDriver()) {
+      setMsg(msg, '❌ اسم السواق أو رقم العربية غير معتمد من الأدمن.', 'err');
+      openPopup({ type: 'err', title: 'غير معتمد', body: 'لا يمكن تسجيل عمليات إلا لسواق وعربية محددين من الأدمن.' });
+      return;
+    }
 
     if (!driverName || !carNumber || !farmerName || !qty || qty <= 0 || !pricesData[idx]) {
       setMsg(msg, 'من فضلك املأ جميع البيانات والكمية بشكل صحيح.', 'err');
@@ -592,7 +881,7 @@
     const item = pricesData[idx];
     const calc = calcEffectiveQty(item.type, qty);
     const total = Number((calc.billableQty * item.price).toFixed(2));
-    const fingerprint = `${driverName}|${carNumber}|${farmerName}|${item.type}|${qty}|${notes}`;
+    const fingerprint = `${driverName}|${carNumber}|${farmerPhone}|${farmerName}|${item.type}|${qty}|${notes}`;
     const now = Date.now();
 
     if (fingerprint === lastSubmitFingerprint && (now - lastSubmitTime) < 15000) {
@@ -614,7 +903,7 @@
         method: 'POST',
         body: JSON.stringify({
           action: 'addEntry',
-          driverName, carNumber, farmerName,
+          driverName, carNumber, farmerPhone, farmerName,
           type: item.type,
           unit: calc.unitText,
           qty: calc.billableQty,
@@ -628,14 +917,15 @@
       });
       const data = await res.json();
       if (data.status === 'success') {
-        saveFarmerSuggestion(farmerName);
+        const finalFarmer = data.farmerName || farmerName;
+        savePhoneFarmer(farmerPhone, finalFarmer);
         lastSubmitFingerprint = fingerprint;
         lastSubmitTime = Date.now();
         const timeStr = new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
         const qtyPart = calc.mode === 'baskets_14kg'
           ? `${calc.baskets} برنيكة (${calc.netKg} كجم)`
           : `${qty} كرتونة`;
-        const rowText = `${timeStr} | ${driverName} (${carNumber}) | فلاح: ${farmerName} | ${item.type} | ${qtyPart} | المجموع الكلي: ${total} جنيه${notes ? ' | ' + notes : ''}`;
+        const rowText = `${timeStr} | ${driverName} (${carNumber}) | فلاح: ${finalFarmer}${farmerPhone ? ' - ' + farmerPhone : ''} | ${item.type} | ${qtyPart} | المجموع الكلي: ${total} جنيه${notes ? ' | ' + notes : ''}`;
 
         lastSavedReceiptText = rowText;
         document.getElementById('savedReceiptLine').innerText = rowText;
@@ -644,28 +934,33 @@
         openPopup({ type: 'ok', title: 'تمام، اتسجلت.', body: 'شكل السطر اللي وصل للشيت:', rowText });
 
         document.getElementById('farmerName').value = '';
+        document.getElementById('farmerPhone').value = '';
         document.getElementById('qty').value = '';
         document.getElementById('notes').value = '';
         updateCalculation();
-        await refreshFarmerBalance(farmerName);
+        await refreshFarmerBalance(finalFarmer, farmerPhone);
         setTimeout(() => { btn.disabled = false; }, 2000);
         return;
       } else {
         setMsg(msg, '❌ ' + data.message, 'err');
         openPopup({ type: 'err', title: 'لم يتم الحفظ', body: data.message || 'حصل خطأ أثناء الحفظ.' });
       }
-    } catch (e) {
-      setMsg(msg, '❌ حدث خطأ في الاتصال.', 'err');
-    }
+    } catch (e) { setMsg(msg, '❌ حدث خطأ في الاتصال.', 'err'); }
     btn.disabled = false;
   }
 
   async function submitBasketDrop() {
     const driverName = document.getElementById('driverName').value.trim();
     const carNumber = document.getElementById('carNumber').value.trim();
+    const farmerPhone = cleanPhone(document.getElementById('dropFarmerPhone').value);
     const farmerName = document.getElementById('dropFarmerName').value.trim();
     const droppedBaskets = parseFloat(normalizeNumber(document.getElementById('dropBasketsQty').value));
     const msg = document.getElementById('driverMsg');
+
+    if (!validateCurrentDriver()) {
+      setMsg(msg, '❌ اسم السواق أو رقم العربية غير معتمد من الأدمن.', 'err');
+      return;
+    }
 
     if (!driverName || !carNumber || !farmerName || !droppedBaskets || droppedBaskets <= 0) {
       setMsg(msg, 'أدخل اسم السواق، العربية، اسم الفلاح، وعدد البرانيك المنزلة.', 'err');
@@ -681,74 +976,61 @@
         method: 'POST',
         body: JSON.stringify({
           action: 'addBasketCustody',
-          driverName, carNumber, farmerName, droppedBaskets,
+          driverName, carNumber, farmerPhone, farmerName, droppedBaskets,
           note: 'تنزيل برانيك من السواق'
         })
       });
       const data = await res.json();
       if (data.status === 'success') {
-        saveFarmerSuggestion(farmerName);
+        const finalFarmer = data.farmerName || farmerName;
+        savePhoneFarmer(farmerPhone, finalFarmer);
         document.getElementById('dropBasketsQty').value = '';
         setMsg(msg, '✅ تمام، اتسجلت.', 'ok');
         openPopup({
           type: 'ok',
           title: 'تمام، اتسجلت.',
-          body: `تم تسجيل تنزيل ${droppedBaskets} برنيكة للفلاح ${farmerName} بواسطة ${driverName} (${carNumber}).`
+          body: `تم تسجيل تنزيل ${droppedBaskets} برنيكة للفلاح ${finalFarmer} بواسطة ${driverName} (${carNumber}).`
         });
-        await refreshFarmerBalance(farmerName);
+        await refreshFarmerBalance(finalFarmer, farmerPhone);
       } else {
         setMsg(msg, '❌ ' + (data.message || 'تعذر التسجيل.'), 'err');
       }
-    } catch (e) {
-      setMsg(msg, '❌ حدث خطأ في الاتصال.', 'err');
-    }
+    } catch (e) { setMsg(msg, '❌ حدث خطأ في الاتصال.', 'err'); }
     btn.disabled = false;
   }
 
-  async function refreshFarmerBalance(farmerName) {
+  async function refreshFarmerBalance(farmerName, farmerPhone = "") {
     const box = document.getElementById('driverFarmerBalance');
-    if (!farmerName || !adminPinVerified) return;
+    if (!farmerName && !farmerPhone) return;
     try {
       const res = await fetch(SCRIPT_URL, {
         method: 'POST',
-        body: JSON.stringify({ action: 'getBasketCustodySummary', pin: adminPinVerified })
+        body: JSON.stringify({ action: 'getFarmerBasketBalance', farmerName, farmerPhone: cleanPhone(farmerPhone) })
       });
       const data = await res.json();
-      if (data.status !== 'success' || !Array.isArray(data.items)) return;
-      const row = data.items.find(it => it.farmerName === farmerName);
-      if (!row) return;
-      box.innerHTML = `<div class="custody-item"><span><strong>${row.farmerName}</strong> — نزل: ${row.dropped} | سلم: ${row.returned}</span><strong>الباقي: ${row.remaining} برنيكة</strong></div>`;
+      if (data.status !== 'success' || !data.balance) return;
+      const row = data.balance;
+      box.innerHTML = `<div class="custody-item"><span><strong>${row.farmerName}</strong>${row.farmerPhone ? ' (' + row.farmerPhone + ')' : ''} — نزل: ${row.dropped} | سلم: ${row.returned}</span><strong>الباقي: ${row.remaining} برنيكة</strong></div>`;
     } catch (_) {}
   }
 
   async function loadDriverCounters() {
     const box = document.getElementById('driverCountersBox');
     const msg = document.getElementById('adminMsg');
-    if (!adminPinVerified) { handleAdminTabClick(); return; }
+    if (!adminPinVerified) { switchTab('driver'); return; }
     try {
-      const res = await fetch(SCRIPT_URL, {
-        method: 'POST',
-        body: JSON.stringify({ action: 'getDriverCounters', pin: adminPinVerified })
-      });
+      const res = await fetch(SCRIPT_URL, { method: 'POST', body: JSON.stringify({ action: 'getDriverCounters', pin: adminPinVerified }) });
       const data = await res.json();
-      if (data.status !== 'success') {
-        setMsg(msg, data.message || 'تعذر تحميل السجل.', 'err');
-        return;
-      }
+      if (data.status !== 'success') { setMsg(msg, data.message || 'تعذر تحميل السجل.', 'err'); return; }
       const drivers = data.drivers || [];
-      if (!drivers.length) {
-        box.innerHTML = '<div style="color:#6e6265;margin-top:6px;">لا توجد بيانات في السجل بعد.</div>';
-        return;
-      }
+      if (!drivers.length) { box.innerHTML = '<div style="color:#6e6265;margin-top:6px;">لا توجد بيانات في السجل بعد.</div>'; return; }
       box.innerHTML = drivers.map(d =>
         `<div class="custody-item">
           <span><strong>${d.driverName}</strong> (${d.carNumber || '—'})<br><small style="color:#6e6265;">نزل: ${d.dropped} | سلم: ${d.returned}</small></span>
           <strong>باقي: ${d.remaining}</strong>
         </div>`
       ).join('');
-    } catch (e) {
-      setMsg(msg, '❌ تعذر جلب عدادات السجل.', 'err');
-    }
+    } catch (e) { setMsg(msg, '❌ تعذر جلب عدادات السجل.', 'err'); }
   }
 
   async function savePrices() {
@@ -822,19 +1104,10 @@
     btn.disabled = false;
   }
 
-  function switchTab(tab) {
-    if (tab === 'admin' && !adminPinVerified) {
-      handleAdminTabClick();
-      return;
-    }
-    document.getElementById('driverTab').classList.toggle('hidden', tab !== 'driver');
-    document.getElementById('adminTab').classList.toggle('hidden', tab !== 'admin');
-    document.getElementById('tabDriverBtn').classList.toggle('active', tab === 'driver');
-    document.getElementById('tabAdminBtn').classList.toggle('active', tab === 'admin');
-    if (tab === 'admin') loadDriverCounters();
-  }
-
+  loadCachedAllowedDrivers();
+  renderAllowedDriversUI();
   loadDriverPrefs();
+  validateCurrentDriver();
   renderFarmerSuggestions();
   loadPrices();
 </script>
