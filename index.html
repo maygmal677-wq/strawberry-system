@@ -95,7 +95,7 @@
     .modal-badge.ok { background: #e8f7f2; color: #166854; }
     .modal-badge.err { background: #fdecef; color: #9e142b; }
     .modal-title { margin: 0 0 8px; font-size: 19px; color: var(--slate); }
-    .modal-body { font-size: 14px; color: var(--muted); line-height: 1.7; }
+    .modal-body { font-size: 14px; color: var(--muted); line-height: 1.7; white-space: pre-line; }
     .modal-row { background: var(--soft); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; margin-top: 10px; font-size: 13px; color: var(--text); font-weight: 700; line-height: 1.65; }
     .modal-actions { display: flex; gap: 8px; margin-top: 16px; }
     .modal-actions .btn { margin-top: 0; padding: 12px; font-size: 14px; }
@@ -180,8 +180,13 @@
     <button type="button" class="btn" id="submitBtn" onclick="submitEntry()">حفظ العملية</button>
     <div class="msg" id="driverMsg"></div>
 
-    <div class="card">
-      <h4>عهدة البرانيك للفلاح (تنزيل فوارغ)</h4>
+    <div class="card" id="basketCustodyCard">
+      <h4>تنزيل عهدة للفلاح (برانيك أو كراتين)</h4>
+      <label>نوع التنزيل</label>
+      <select id="dropCustodyType" onchange="updateDropCustodyUI()">
+        <option value="baskets">برانيك (فوارغ — فرزة / محلي)</option>
+        <option value="cartons">كراتين (أوروبي / عراقي / عربي محسن)</option>
+      </select>
       <div class="row">
         <div>
           <label>رقم تليفون الفلاح</label>
@@ -192,7 +197,7 @@
           <input type="text" id="dropFarmerName" list="farmersDatalist" placeholder="اكتب اسم الفلاح" oninput="onFarmerNameInput('drop')" onchange="onFarmerNameInput('drop')">
         </div>
       </div>
-      <label>عدد البرانيك المنزلة</label>
+      <label id="dropQtyLabel">عدد البرانيك المنزلة</label>
       <input type="text" inputmode="decimal" class="num-input" id="dropBasketsQty" placeholder="100" oninput="handleDecimalInput(this)">
       <button type="button" class="btn btn-outline" id="dropBasketBtn" onclick="submitBasketDrop()">تسجيل تنزيل البرانيك</button>
       <div class="custody-list" id="driverFarmerBalance"></div>
@@ -264,7 +269,7 @@
     <div class="card" style="border-color:#f2cbd2;background:#fff8f9;">
       <h4 style="color:var(--primary-dark);">مسح جميع المعاملات</h4>
       <div style="font-size:12px;color:var(--muted);line-height:1.6;">
-        يمسح بيانات العمليات والعهد والبرانيك نهائياً. سيُطلب منك إدخال الباسورد مرة أخرى للتأكيد.
+        يمسح بيانات العمليات والعهد والبرانيك والكراتين نهائياً. سيُطلب منك إدخال الباسورد مرة أخرى للتأكيد.
       </div>
       <button type="button" class="btn btn-red" id="openDeleteAllBtn" onclick="openDeleteAllModal()">مسح جميع المعاملات</button>
     </div>
@@ -334,6 +339,14 @@
   document.getElementById('todayDate').innerText = new Date().toLocaleDateString('ar-EG', {
     weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
   });
+
+  function updateDropCustodyUI() {
+    const type = document.getElementById('dropCustodyType').value;
+    const isCartons = type === 'cartons';
+    document.getElementById('dropQtyLabel').innerText = isCartons ? 'عدد الكراتين المنزلة' : 'عدد البرانيك المنزلة';
+    document.getElementById('dropBasketsQty').placeholder = isCartons ? '50' : '100';
+    document.getElementById('dropBasketBtn').innerText = isCartons ? 'تسجيل تنزيل الكراتين' : 'تسجيل تنزيل البرانيك';
+  }
 
   function normText(v) {
     return String(v || '')
@@ -756,7 +769,7 @@
     }
   }
 
-  function openPopup({ type = 'ok', title, body, rowText = '', okText = 'تمام، فهمت' }) {
+  function openPopup({ type = 'ok', title, body, rowText = '', okText = 'تمام، فهمت', onOk = null }) {
     const badge = document.getElementById('popupBadge');
     badge.className = 'modal-badge ' + (type === 'err' ? 'err' : 'ok');
     badge.innerText = type === 'err' ? 'تنبيه' : 'تمام، اتسجلت';
@@ -768,6 +781,10 @@
     const okBtn = document.getElementById('popupOkBtn');
     okBtn.innerText = okText;
     okBtn.className = 'btn ' + (type === 'err' ? 'btn-red' : '');
+    okBtn.onclick = () => {
+      closePopup();
+      if (typeof onOk === 'function') onOk();
+    };
     document.getElementById('popupModal').classList.add('show');
   }
   function closePopup() { document.getElementById('popupModal').classList.remove('show'); }
@@ -997,6 +1014,32 @@
         })
       });
       const data = await res.json();
+
+      if (data.code === 'NO_DROPPED_BASKETS' || data.code === 'NO_DROPPED_CARTONS') {
+        const isCartons = data.code === 'NO_DROPPED_CARTONS';
+        const targetFarmer = data.farmerName || farmerName;
+        const targetPhone = cleanPhone(data.farmerPhone || farmerPhone);
+        document.getElementById('dropCustodyType').value = isCartons ? 'cartons' : 'baskets';
+        updateDropCustodyUI();
+        document.getElementById('dropFarmerName').value = targetFarmer;
+        if (targetPhone) document.getElementById('dropFarmerPhone').value = targetPhone;
+        setMsg(msg, '⚠️ ' + data.message, 'err');
+        await refreshFarmerBalance(targetFarmer, targetPhone);
+        openPopup({
+          type: 'err',
+          title: isCartons ? 'ما نزلش كراتين أصلاً' : 'ما نزلش برانيك أصلاً',
+          body: data.message + '\nتم نقل اسم ورقم الفلاح ونوع التنزيل لكارت العهدة لتسجيل التنزيل الأول.',
+          okText: 'روح سجل التنزيل',
+          onOk: () => {
+            const dropQty = document.getElementById('dropBasketsQty');
+            document.getElementById('basketCustodyCard').scrollIntoView({ behavior: 'smooth', block: 'center' });
+            setTimeout(() => dropQty.focus(), 250);
+          }
+        });
+        btn.disabled = false;
+        return;
+      }
+
       if (data.status === 'success') {
         const finalFarmer = data.farmerName || farmerName;
         const finalPhone = cleanPhone(data.farmerPhone || farmerPhone);
@@ -1012,8 +1055,13 @@
         lastSavedReceiptText = rowText;
         document.getElementById('savedReceiptLine').innerText = rowText;
         document.getElementById('savedReceiptBox').classList.remove('hidden');
-        setMsg(msg, '✅ تمام، اتسجلت.', 'ok');
-        openPopup({ type: 'ok', title: 'تمام، اتسجلت.', body: 'شكل السطر اللي وصل للشيت:', rowText });
+        setMsg(msg, data.warning ? '✅ اتسجلت — ' + data.warning : '✅ تمام، اتسجلت.', 'ok');
+        openPopup({
+          type: 'ok',
+          title: 'تمام، اتسجلت.',
+          body: data.warning ? ('شكل السطر اللي وصل للشيت:\n⚠️ ' + data.warning) : 'شكل السطر اللي وصل للشيت:',
+          rowText
+        });
 
         document.getElementById('farmerName').value = '';
         document.getElementById('farmerPhone').value = '';
@@ -1034,9 +1082,11 @@
   async function submitBasketDrop() {
     const driverName = document.getElementById('driverName').value.trim();
     const carNumber = document.getElementById('carNumber').value.trim();
+    const custodyType = document.getElementById('dropCustodyType').value;
+    const isCartons = custodyType === 'cartons';
     const farmerName = document.getElementById('dropFarmerName').value.trim();
     const farmerPhone = cleanPhone(document.getElementById('dropFarmerPhone').value) || findPhoneByName(farmerName);
-    const droppedBaskets = parseFloat(normalizeNumber(document.getElementById('dropBasketsQty').value));
+    const droppedQty = parseFloat(normalizeNumber(document.getElementById('dropBasketsQty').value));
     const msg = document.getElementById('driverMsg');
 
     if (!validateCurrentDriver()) {
@@ -1044,22 +1094,24 @@
       return;
     }
 
-    if (!driverName || !carNumber || !farmerName || !droppedBaskets || droppedBaskets <= 0) {
-      setMsg(msg, 'أدخل اسم السواق، العربية، اسم الفلاح، وعدد البرانيك المنزلة.', 'err');
+    if (!driverName || !carNumber || !farmerName || !droppedQty || droppedQty <= 0) {
+      setMsg(msg, isCartons ? 'أدخل اسم السواق، العربية، اسم الفلاح، وعدد الكراتين المنزلة.' : 'أدخل اسم السواق، العربية، اسم الفلاح، وعدد البرانيك المنزلة.', 'err');
       return;
     }
 
     const btn = document.getElementById('dropBasketBtn');
     btn.disabled = true;
-    setMsg(msg, 'جاري تسجيل تنزيل البرانيك...', 'info');
+    setMsg(msg, isCartons ? 'جاري تسجيل تنزيل الكراتين...' : 'جاري تسجيل تنزيل البرانيك...', 'info');
 
     try {
       const res = await fetch(SCRIPT_URL, {
         method: 'POST',
         body: JSON.stringify({
           action: 'addBasketCustody',
-          driverName, carNumber, farmerPhone, farmerName, droppedBaskets,
-          note: 'تنزيل برانيك من السواق'
+          custodyType,
+          driverName, carNumber, farmerPhone, farmerName,
+          droppedBaskets: droppedQty,
+          note: isCartons ? 'تنزيل كراتين من السواق' : 'تنزيل برانيك من السواق'
         })
       });
       const data = await res.json();
@@ -1072,7 +1124,9 @@
         openPopup({
           type: 'ok',
           title: 'تمام، اتسجلت.',
-          body: `تم تسجيل تنزيل ${droppedBaskets} برنيكة للفلاح ${finalFarmer} بواسطة ${driverName} (${carNumber}).`
+          body: isCartons
+            ? `تم تسجيل تنزيل ${droppedQty} كرتونة للفلاح ${finalFarmer} بواسطة ${driverName} (${carNumber}).`
+            : `تم تسجيل تنزيل ${droppedQty} برنيكة للفلاح ${finalFarmer} بواسطة ${driverName} (${carNumber}).`
         });
         await refreshFarmerBalance(finalFarmer, finalPhone);
       } else {
@@ -1091,9 +1145,14 @@
         body: JSON.stringify({ action: 'getFarmerBasketBalance', farmerName, farmerPhone: cleanPhone(farmerPhone) })
       });
       const data = await res.json();
-      if (data.status !== 'success' || !data.balance) return;
-      const row = data.balance;
-      box.innerHTML = `<div class="custody-item"><span><strong>${row.farmerName}</strong>${row.farmerPhone ? ' (' + row.farmerPhone + ')' : ''} — نزل: ${row.dropped} | سلم: ${row.returned}</span><strong>الباقي: ${row.remaining} برنيكة</strong></div>`;
+      if (data.status !== 'success') return;
+      const b = data.baskets || data.balance || { farmerName, farmerPhone, dropped: 0, returned: 0, remaining: 0 };
+      const c = data.cartons || { dropped: 0, returned: 0, remaining: 0 };
+      const bAlert = b.remaining <= 0 ? 'border-color:#f2cbd2;background:#fff8f9;color:#9e142b;' : '';
+      const cAlert = c.remaining <= 0 ? 'border-color:#f2cbd2;background:#fff8f9;color:#9e142b;' : '';
+      box.innerHTML =
+        `<div class="custody-item" style="${bAlert}"><span><strong>${b.farmerName || farmerName}</strong>${b.farmerPhone ? ' (' + b.farmerPhone + ')' : ''} — برانيك نزل: ${b.dropped} | سلم: ${b.returned}</span><strong>باقي: ${b.remaining} برنيكة</strong></div>` +
+        `<div class="custody-item" style="${cAlert}"><span>كراتين نزل: ${c.dropped} | سلم: ${c.returned}</span><strong>باقي: ${c.remaining} كرتونة</strong></div>`;
     } catch (_) {}
   }
 
@@ -1109,8 +1168,8 @@
       if (!drivers.length) { box.innerHTML = '<div style="color:#6e6265;margin-top:6px;">لا توجد بيانات في السجل بعد.</div>'; return; }
       box.innerHTML = drivers.map(d =>
         `<div class="custody-item">
-          <span><strong>${d.driverName}</strong> (${d.carNumber || '—'})<br><small style="color:#6e6265;">نزل: ${d.dropped} | سلم: ${d.returned}</small></span>
-          <strong>باقي: ${d.remaining}</strong>
+          <span><strong>${d.driverName}</strong> (${d.carNumber || '—'})<br><small style="color:#6e6265;">برانيك — نزل: ${d.dropped} | سلم: ${d.returned} (باقي: ${d.remaining})<br>كراتين — نزل: ${d.cartonsDropped || 0} | سلم: ${d.cartonsReturned || 0} (باقي: ${d.cartonsRemaining || 0})</small></span>
+          <strong>${d.remaining} ب / ${d.cartonsRemaining || 0} ك</strong>
         </div>`
       ).join('');
     } catch (e) { setMsg(msg, '❌ تعذر جلب عدادات السجل.', 'err'); }
@@ -1187,6 +1246,7 @@
     btn.disabled = false;
   }
 
+  updateDropCustodyUI();
   loadCachedAllowedDrivers();
   renderAllowedDriversUI();
   loadDriverPrefs();
