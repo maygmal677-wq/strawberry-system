@@ -211,6 +211,26 @@
 
     <div class="card">
       <h4>
+        <span>تقرير مفصل لفلاح (PDF + Excel)</span>
+      </h4>
+      <div style="font-size:12px;color:var(--muted);line-height:1.6;margin-bottom:8px;">
+        اكتب اسم الفلاح ورقم تليفونه ودوس تأكيد ليصلك على الإيميل كل ما يخصه (التنزيل والسواق، الاستلام والخصم، الدفعات، وموقف البرانيك والكراتين).
+      </div>
+      <div class="row">
+        <div>
+          <label>رقم تليفون الفلاح</label>
+          <input type="tel" class="num-input" id="reportFarmerPhone" placeholder="010xxxxxxxx" onblur="lookupFarmerByPhone('report')" onchange="lookupFarmerByPhone('report')">
+        </div>
+        <div>
+          <label>اسم الفلاح</label>
+          <input type="text" id="reportFarmerName" list="farmersDatalist" placeholder="اكتب اسم الفلاح" oninput="onFarmerNameInput('report')" onchange="onFarmerNameInput('report')">
+        </div>
+      </div>
+      <button type="button" class="btn btn-dark" id="sendFarmerPdfExcelBtn" onclick="sendFarmerPdfAndExcel()">تأكيد وإرسال تقرير (PDF + Excel)</button>
+    </div>
+
+    <div class="card">
+      <h4>
         <span>صرف دفعة لفلاح / حسابات الفلاحين</span>
         <button type="button" class="sync-btn" onclick="loadFarmersAccounts()">تحديث الحسابات</button>
       </h4>
@@ -522,6 +542,7 @@
     const mapIds = {
       drop: ['dropFarmerPhone', 'dropFarmerName'],
       pay: ['payFarmerPhone', 'payFarmerName'],
+      report: ['reportFarmerPhone', 'reportFarmerName'],
       entry: ['farmerPhone', 'farmerName']
     };
     const [pId, nId] = mapIds[target] || mapIds.entry;
@@ -538,7 +559,7 @@
       if (data.status === 'success' && data.found && data.farmerName) {
         nameInput.value = data.farmerName;
         savePhoneFarmer(phone, data.farmerName);
-        await refreshFarmerBalance(data.farmerName, phone);
+        if (target === 'entry' || target === 'drop') await refreshFarmerBalance(data.farmerName, phone);
       }
     } catch (_) {}
   }
@@ -617,10 +638,12 @@
     document.getElementById("farmerName").value = name;
     document.getElementById("dropFarmerName").value = name;
     document.getElementById("payFarmerName").value = name;
+    document.getElementById("reportFarmerName").value = name;
     if (resolvedPhone) {
       document.getElementById("farmerPhone").value = resolvedPhone;
       document.getElementById("dropFarmerPhone").value = resolvedPhone;
       document.getElementById("payFarmerPhone").value = resolvedPhone;
+      document.getElementById("reportFarmerPhone").value = resolvedPhone;
       savePhoneFarmer(resolvedPhone, name);
       refreshFarmerBalance(name, resolvedPhone);
     }
@@ -630,6 +653,7 @@
     const mapIds = {
       drop: ['dropFarmerName', 'dropFarmerPhone'],
       pay: ['payFarmerName', 'payFarmerPhone'],
+      report: ['reportFarmerName', 'reportFarmerPhone'],
       entry: ['farmerName', 'farmerPhone']
     };
     const [nId, pId] = mapIds[source] || mapIds.entry;
@@ -638,7 +662,7 @@
     const phone = findPhoneByName(name);
     if (phone) {
       document.getElementById(pId).value = phone;
-      refreshFarmerBalance(name, phone);
+      if (source === 'entry' || source === 'drop') refreshFarmerBalance(name, phone);
     }
   }
 
@@ -686,6 +710,34 @@
         await Promise.all([loadDriverCounters(), loadFarmersAccounts(), loadFarmerPayments(), loadMaintenanceLogs()]);
       } else { setMsg(authMsg, data.message || 'الرقم السري غير صحيح.', 'err'); }
     } catch (e) { setMsg(authMsg, 'تعذر التحقق من الاتصال.', 'err'); }
+    btn.disabled = false;
+  }
+
+  async function sendFarmerPdfAndExcel() {
+    const pin = adminPinVerified;
+    const msg = document.getElementById('adminMsg');
+    if (!pin) { handleAdminTabClick(); return; }
+    const farmerName = document.getElementById('reportFarmerName').value.trim();
+    const farmerPhone = cleanPhone(document.getElementById('reportFarmerPhone').value) || findPhoneByName(farmerName);
+    const email = document.getElementById('reportEmail').value.trim();
+    if (!farmerName && !farmerPhone) {
+      setMsg(msg, 'أدخل اسم الفلاح ورقم التليفون أولاً.', 'err');
+      return;
+    }
+    const btn = document.getElementById('sendFarmerPdfExcelBtn');
+    btn.disabled = true;
+    setMsg(msg, 'جاري تجهيز وإرسال تقرير PDF + Excel للفلاح...', 'info');
+    try {
+      const res = await fetch(SCRIPT_URL, {
+        method: 'POST',
+        body: JSON.stringify({ action: 'sendFarmerPdfAndExcel', pin, farmerName, farmerPhone, email })
+      });
+      const data = await res.json();
+      setMsg(msg, data.message || 'تم الإرسال', data.status === 'success' ? 'ok' : 'err');
+      if (data.status === 'success') openPopup({ type: 'ok', title: 'تم الإرسال', body: data.message });
+    } catch (_) {
+      setMsg(msg, '❌ تعذر إرسال تقرير الفلاح.', 'err');
+    }
     btn.disabled = false;
   }
 
