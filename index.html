@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>نظام لم الفراولة</title>
+  <style>
+    :root {
+      --bg-top: #fff5f5;
+      --bg-bottom: #f6ecec;
+      --card: #ffffff;
+      --soft: #faf7f7;
+      --border: #eadcdc;
+      --text: #221c1d;
+      --muted: #6e6265;
+      --primary: #c81e3a;
+      --primary-dark: #9e142b;
+      --green: #1f8a70;
+      --green-dark: #166854;
+      --slate: #263b47;
+      --accent-bg: #fff0f2;
+    }
+
+    * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, sans-serif; }
+
+    body {
+      margin: 0;
+      padding: 16px;
+      min-height: 100vh;
+      color: var(--text);
+      background: radial-gradient(circle at top, var(--bg-top), var(--bg-bottom));
+    }
+
+    .container {
+      max-width: 520px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 22px 20px 24px;
+      box-shadow: 0 14px 36px rgba(92, 20, 32, 0.08);
+    }
+
+    .header {
+      text-align: center;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--accent-bg);
+      color: var(--primary);
+      border: 1px solid #f7cbd2;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: 24px;
+      color: var(--primary);
+      letter-spacing: -0.2px;
+    }
+
+    .date-badge {
+      margin-top: 6px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .sync-bar {
+      margin-top: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      background: var(--soft);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 8px 12px;
+      font-size: 12px;
+      color: var(--muted);
+      flex-wrap: wrap;
+    }
+
+    .sync-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 600;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--green);
+      display: inline-block;
+    }
+
+    .sync-btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--slate);
+      padding: 6px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 700;
+      transition: 0.15s ease;
+    }
+
+    .sync-btn:hover { background: var(--accent-bg); border-color: #f2bcc5; }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: var(--soft);
+      padding: 6px;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      margin: 16px 0 18px;
+    }
+
+    .tab-btn {
+      padding: 11px 12px;
+      border: none;
+      border-radius: 12px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.2s ease;
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: #fff;
+      box-shadow: 0 6px 16px rgba(200, 30, 58, 0.24);
+    }
+
+    label {
+      display: block;
+      margin: 12px 0 6px;
+      font-weight: 700;
+      font-size: 13px;
+      color: var(--slate);
+    }
+
+    input, select {
+      width: 100%;
+      padding: 12px 13px;
+      border: 1.5px solid var(--border);
+      border-radius: 13px;
+      font-size: 15px;
+      color: var(--text);
+      background: #fff;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(200, 30, 58, 0.12);
+    }
+
+    input[readonly] {
+      background: var(--soft);
+      color: var(--slate);
+      font-weight: 700;
+    }
+
+    .num-input { direction: ltr; text-align: left; font-weight: 600; }
+
+    .row { display: flex; gap: 10px; }
+    .row > div { flex: 1; min-width: 0; }
+
+    .driver-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 7px;
+      font-size: 12px;
+      color: var(--green);
+      font-weight: 600;
+    }
+
+    .link-btn {
+      background: none;
+      border: none;
+      color: var(--primary);
+      text-decoration: underline;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 0;
+    }
+
+    .price-box {
+      background: linear-gradient(145deg, #fff5f7, #ffecee);
+      border: 1.5px solid #f5c2ca;
+      padding: 16px;
+      border-radius: 18px;
+      margin: 18px 0 12px;
+      text-align: center;
+    }
+
+    .price-box .qty-preview {
+      display: inline-block;
+      background: #fff;
+      border: 1px solid #f2cbd2;
+      color: var(--slate);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .price-box .label { font-size: 13px; color: var(--muted); font-weight: 700; }
+
+    .price-box .total {
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--primary);
+      margin-top: 4px;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--green), var(--green-dark));
+      color: #fff;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 10px;
+      box-shadow: 0 6px 16px rgba(31, 138, 112, 0.22);
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+
+    .btn:active { transform: scale(0.99); }
+    .btn:disabled { background: #a8a2a3; box-shadow: none; cursor: not-allowed; }
+    .btn-red { background: linear-gradient(135deg, var(--primary), var(--primary-dark)); box-shadow: 0 6px 16px rgba(200, 30, 58, 0.22); }
+    .btn-dark { background: linear-gradient(135deg, var(--slate), #182730); box-shadow: 0 6px 16px rgba(38, 59, 71, 0.2); }
+    .btn-outline {
+      background: #fff;
+      color: var(--slate);
+      border: 1.5px solid var(--slate);
+      box-shadow: none;
+    }
+
+    .hidden { display: none; }
+
+    .msg {
+      margin-top: 14px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      text-align: center;
+      font-weight: 700;
+      font-size: 14px;
+      min-height: 20px;
+    }
+
+    .msg:empty { display: none; }
+
+    .price-edit-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 9px;
+    }
+
+    .price-edit-row input, .price-edit-row select {
+      padding: 9px 10px;
+      font-size: 14px;
+      border-radius: 11px;
+    }
+
+    .card {
+      border: 1px solid var(--border);
+      background: var(--soft);
+      border-radius: 18px;
+      padding: 15px;
+      margin-top: 14px;
+    }
+
+    .card h4 {
+      margin: 0 0 10px;
+      color: var(--slate);
+      font-size: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .custody-list { margin-top: 12px; font-size: 13px; }
+
+    .custody-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      background: #fff;
+      padding: 9px 12px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      margin-bottom: 7px;
+    }
+
+    .custody-total {
+      font-weight: 800;
+      color: var(--primary);
+      text-align: left;
+      margin-top: 8px;
+      font-size: 14px;
+    }
+
+    @media (max-width: 480px) {
+      body { padding: 10px; }
+      .container { padding: 18px 15px 20px; border-radius: 20px; }
+      .row { flex-direction: column; gap: 0; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <div class="header">
+    <div class="brand-pill">🍓 إدارة عمليات اللم والعهد</div>
+    <h2>نظام لم الفراولة</h2>
+    <div class="date-badge" id="todayDate"></div>
+    <div class="sync-bar">
+      <div class="sync-status">
+        <span class="dot" id="syncDot"></span>
+        <span id="lastUpdatedText">جاري مزامنة الأسعار...</span>
+      </div>
+      <button type="button" class="sync-btn" onclick="loadPrices()">تحديث الأسعار</button>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button type="button" class="tab-btn active" onclick="switchTab('driver')">تسجيل السواقين</button>
+    <button type="button" class="tab-btn" onclick="switchTab('admin')">Admin</button>
+  </div>
+
+  <!-- صفحة السواقين -->
+  <div id="driverTab">
+    <div class="row">
+      <div>
+        <label>اسم السواق</label>
+        <input type="text" id="driverName" placeholder="مثال: محمد علي" oninput="saveDriverPrefs()">
+      </div>
+      <div>
+        <label>رقم العربية</label>
+        <input type="text" id="carNumber" placeholder="مثال: ق ن ط 123" oninput="saveDriverPrefs()">
+      </div>
+    </div>
+    <div class="driver-meta">
+      <span id="savedDriverStatus"></span>
+      <button type="button" class="link-btn" onclick="clearDriverPrefs()">تغيير السواق / العربية</button>
+    </div>
+
+    <label>اسم الفلاح / المزارع</label>
+    <input type="text" id="farmerName" placeholder="اكتب اسم المزارع">
+
+    <label>النوع</label>
+    <select id="typeSelect" onchange="updateCalculation()"></select>
+
+    <div class="row">
+      <div>
+        <label id="qtyLabel">الكمية / الوزن</label>
+        <input type="text" inputmode="decimal" class="num-input" id="qty" placeholder="اكتب العدد أو الوزن" oninput="handleDecimalInput(this); updateCalculation();">
+      </div>
+      <div>
+        <label>سعر اليوم</label>
+        <input type="text" class="num-input" id="unitPrice" readonly>
+      </div>
+    </div>
+
+    <label>ملاحظات / خصم (اختياري)</label>
+    <input type="text" id="notes" placeholder="مثال: خصم 2 برنيكة تالفة">
+
+    <div class="price-box">
+      <div class="qty-preview" id="qtyPreview">الكمية: 0</div>
+      <div class="label">الإجمالي المطلوب</div>
+      <div class="total" id="totalDisplay">0 جنيه</div>
+    </div>
+
+    <button type="button" class="btn" id="submitBtn" onclick="submitEntry()">حفظ العملية</button>
+    <div class="msg" id="driverMsg"></div>
+  </div>
+
+  <!-- صفحة Admin -->
+  <div id="adminTab" class="hidden">
+    <div class="card" style="margin-top:0;">
+      <h4 id="adminTabTitle">دخول Admin</h4>
+      <label style="margin-top:0;">الرقم السري لـ Admin</label>
+      <input type="password" id="adminPin" placeholder="أدخل الرقم السري">
+    </div>
+
+    <div class="card">
+      <h4>تحديث أسعار اليوم</h4>
+      <div id="pricesEditor"></div>
+      <button type="button" class="btn btn-red" id="savePricesBtn" onclick="savePrices()">تحديث الأسعار للسواقين</button>
+    </div>
+
+    <div class="card">
+      <h4>عهدة السواقين</h4>
+      <div class="row">
+        <div>
+          <label>اسم السواق</label>
+          <input type="text" id="custodyDriver" placeholder="اسم السواق">
+        </div>
+        <div>
+          <label>مبلغ العهدة (جنيه)</label>
+          <input type="text" inputmode="decimal" class="num-input" id="custodyAmount" placeholder="0" oninput="handleDecimalInput(this)">
+        </div>
+      </div>
+      <label>ملاحظة العهدة (اختياري)</label>
+      <input type="text" id="custodyNote" placeholder="مثال: عهدة صباحية / باقي ليه">
+      <button type="button" class="btn" id="custodyBtn" onclick="addCustody()">تسجيل العهدة</button>
+      <button type="button" class="btn btn-outline" onclick="loadTodayCustody()">عرض عهد اليوم</button>
+      <div id="custodyList" class="custody-list"></div>
+    </div>
+
+    <div class="card">
+      <h4>تقرير نهاية اليوم</h4>
+      <label>بريد إرسال شيت الإكسل (اختياري)</label>
+      <input type="email" id="reportEmail" placeholder="يُترك فارغاً لاستخدام الإيميل الافتراضي">
+      <button type="button" class="btn btn-dark" id="sendReportBtn" onclick="sendExcelNow()">إرسال شيت إكسل اليوم للجيميل الآن</button>
+    </div>
+
+    <div class="msg" id="adminMsg"></div>
+  </div>
+</div>
+
+<script>
+  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx55RqvSSkvvH-ex4vvEeGkX9ek69FCKmNPUWOMckedUWREHVK1vVRJx2RRez8-sGvu/exec";
+  const DRIVER_PREFS_KEY = "strawberry_driver_prefs_v1";
+
+  let pricesData = [];
+  let lastSubmitFingerprint = "";
+  let lastSubmitTime = 0;
+
+  const today = new Date().toLocaleDateString('ar-EG', {
+    weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
+  });
+  document.getElementById('todayDate').innerText = today;
+
+  function setMsg(el, text, type = 'info') {
+    el.innerText = text;
+    if (type === 'ok') {
+      el.style.color = '#166854';
+      el.style.background = '#e8f7f2';
+    } else if (type === 'err') {
+      el.style.color = '#9e142b';
+      el.style.background = '#fdecef';
+    } else {
+      el.style.color = '#263b47';
+      el.style.background = '#f3f5f6';
+    }
+  }
+
+  function normalizeNumber(val) {
+    const arabicMap = { '٠':'0','١':'1','٢':'2','٣':'3','٤':'4','٥':'5','٦':'6','٧':'7','٨':'8','٩':'9','٫':'.','،':'.',',':'.' };
+    let cleaned = String(val || '').replace(/[٠-٩٫،,]/g, ch => arabicMap[ch] || ch);
+    cleaned = cleaned.replace(/[^0-9.]/g, '');
+    const parts = cleaned.split('.');
+    if (parts.length > 2) cleaned = parts[0] + '.' + parts.slice(1).join('');
+    return cleaned;
+  }
+
+  function handleDecimalInput(input) {
+    const pos = input.selectionStart;
+    const normalized = normalizeNumber(input.value);
+    if (input.value !== normalized) {
+      input.value = normalized;
+      if (typeof pos === 'number') input.setSelectionRange(pos, pos);
+    }
+  }
+
+  function saveDriverPrefs() {
+    const driverName = document.getElementById('driverName').value.trim();
+    const carNumber = document.getElementById('carNumber').value.trim();
+    localStorage.setItem(DRIVER_PREFS_KEY, JSON.stringify({ driverName, carNumber }));
+    updateSavedDriverStatus();
+  }
+
+  function loadDriverPrefs() {
+    try {
+      const raw = localStorage.getItem(DRIVER_PREFS_KEY);
+      if (!raw) return;
+      const prefs = JSON.parse(raw);
+      if (prefs.driverName) document.getElementById('driverName').value = prefs.driverName;
+      if (prefs.carNumber) document.getElementById('carNumber').value = prefs.carNumber;
+      updateSavedDriverStatus();
+    } catch (_) {}
+  }
+
+  function clearDriverPrefs() {
+    localStorage.removeItem(DRIVER_PREFS_KEY);
+    document.getElementById('driverName').value = '';
+    document.getElementById('carNumber').value = '';
+    updateSavedDriverStatus();
+  }
+
+  function updateSavedDriverStatus() {
+    const d = document.getElementById('driverName').value.trim();
+    const c = document.getElementById('carNumber').value.trim();
+    document.getElementById('savedDriverStatus').innerText =
+      (d || c) ? '✓ محفوظ تلقائياً على هذا الجهاز' : '';
+  }
+
+  async function loadPrices() {
+    const statusEl = document.getElementById('lastUpdatedText');
+    const dot = document.getElementById('syncDot');
+    statusEl.innerText = 'جاري مزامنة الأسعار...';
+    dot.style.background = '#d99b26';
+    try {
+      const res = await fetch(SCRIPT_URL + "?t=" + Date.now());
+      const data = await res.json();
+      if (data.status === 'success') {
+        pricesData = data.prices;
+        if (data.adminName) {
+          document.getElementById('adminTabTitle').innerText = 'Admin — ' + data.adminName;
+        }
+        renderDropdown();
+        renderAdminEditor();
+        dot.style.background = '#1f8a70';
+        statusEl.innerText = data.lastUpdated
+          ? 'آخر تحديث: ' + data.lastUpdated
+          : 'الأسعار جاهزة';
+      }
+    } catch (e) {
+      dot.style.background = '#c81e3a';
+      statusEl.innerText = 'تعذر تحميل الأسعار';
+      setMsg(document.getElementById('driverMsg'), '⚠️ تعذر تحميل الأسعار، تأكد من صلاحيات النشر.', 'err');
+    }
+  }
+
+  function renderDropdown() {
+    const select = document.getElementById('typeSelect');
+    const prevType = pricesData[select.value]?.type;
+    select.innerHTML = '';
+    let selectedIndex = 0;
+    pricesData.forEach((item, index) => {
+      const opt = document.createElement('option');
+      opt.value = index;
+      opt.textContent = `${item.type} (${item.price} جنيه / ${item.unit})`;
+      if (prevType && item.type === prevType) selectedIndex = index;
+      select.appendChild(opt);
+    });
+    select.value = selectedIndex;
+    updateCalculation();
+  }
+
+  function renderAdminEditor() {
+    const container = document.getElementById('pricesEditor');
+    container.innerHTML = '';
+    pricesData.forEach((item, index) => {
+      const safePrice = Math.max(0, Number(item.price) || 0);
+      container.innerHTML += `
+        <div class="price-edit-row">
+          <input type="text" value="${item.type}" id="pType_${index}" style="flex:1.15" readonly>
+          <input type="text" inputmode="decimal" class="num-input" value="${safePrice}" id="pVal_${index}" style="flex:1" placeholder="السعر" oninput="handleDecimalInput(this)">
+          <select id="pUnit_${index}" style="flex:1">
+            <option value="برنيكة" ${item.unit==='برنيكة'?'selected':''}>برنيكة</option>
+            <option value="كرتونة" ${item.unit==='كرتونة'?'selected':''}>كرتونة</option>
+            <option value="كيلو" ${item.unit==='كيلو'?'selected':''}>كيلو</option>
+          </select>
+        </div>
+      `;
+    });
+  }
+
+  function updateCalculation() {
+    const idx = document.getElementById('typeSelect').value;
+    if (!pricesData[idx]) return;
+    const item = pricesData[idx];
+    document.getElementById('unitPrice').value = item.price;
+    document.getElementById('qtyLabel').innerText = `الكمية (${item.unit})`;
+    const qty = parseFloat(normalizeNumber(document.getElementById('qty').value)) || 0;
+    const total = (qty * item.price).toFixed(2);
+    document.getElementById('qtyPreview').innerText = `الكمية: ${qty} ${item.unit}`;
+    document.getElementById('totalDisplay').innerText = `${total} جنيه`;
+  }
+
+  async function submitEntry() {
+    const driverName = document.getElementById('driverName').value.trim();
+    const carNumber = document.getElementById('carNumber').value.trim();
+    const farmerName = document.getElementById('farmerName').value.trim();
+    const qty = parseFloat(normalizeNumber(document.getElementById('qty').value));
+    const notes = document.getElementById('notes').value.trim();
+    const idx = document.getElementById('typeSelect').value;
+    const msg = document.getElementById('driverMsg');
+
+    if (!driverName || !carNumber || !farmerName || !qty || qty <= 0 || !pricesData[idx]) {
+      setMsg(msg, 'من فضلك املأ جميع البيانات والكمية بشكل صحيح.', 'err');
+      return;
+    }
+
+    const item = pricesData[idx];
+    const total = Number((qty * item.price).toFixed(2));
+    const fingerprint = `${driverName}|${carNumber}|${farmerName}|${item.type}|${qty}|${notes}`;
+    const now = Date.now();
+
+    if (fingerprint === lastSubmitFingerprint && (now - lastSubmitTime) < 15000) {
+      setMsg(msg, '⚠️ تم إرسال هذه الفاتورة بالفعل منذ لحظات لتجنب التكرار.', 'err');
+      return;
+    }
+
+    const btn = document.getElementById('submitBtn');
+    btn.disabled = true;
+    setMsg(msg, 'جاري الحفظ...', 'info');
+
+    try {
+      const res = await fetch(SCRIPT_URL, {
+        method: 'POST',
+        body: JSON.stringify({
+          action: 'addEntry',
+          driverName, carNumber, farmerName,
+          type: item.type,
+          unit: item.unit,
+          qty,
+          price: item.price,
+          total,
+          notes
+        })
+      });
+      const data = await res.json();
+      if (data.status === 'success') {
+        lastSubmitFingerprint = fingerprint;
+        lastSubmitTime = Date.now();
+        setMsg(msg, '✅ ' + data.message, 'ok');
+        document.getElementById('farmerName').value = '';
+        document.getElementById('qty').value = '';
+        document.getElementById('notes').value = '';
+        updateCalculation();
+        setTimeout(() => { btn.disabled = false; }, 2500);
+        return;
+      } else {
+        setMsg(msg, '❌ ' + data.message, 'err');
+      }
+    } catch (e) {
+      setMsg(msg, '❌ حدث خطأ في الاتصال.', 'err');
+    }
+    btn.disabled = false;
+  }
+
+  async function savePrices() {
+    const pin = document.getElementById('adminPin').value;
+    const msg = document.getElementById('adminMsg');
+    if (!pin) { setMsg(msg, 'أدخل الرقم السري أولاً', 'err'); return; }
+
+    const updated = pricesData.map((_, i) => ({
+      type: document.getElementById(`pType_${i}`).value,
+      price: Math.max(0, Number(normalizeNumber(document.getElementById(`pVal_${i}`).value)) || 0),
+      unit: document.getElementById(`pUnit_${i}`).value
+    }));
+
+    const btn = document.getElementById('savePricesBtn');
+    btn.disabled = true;
+    setMsg(msg, 'جاري تحديث الأسعار...', 'info');
+
+    try {
+      const res = await fetch(SCRIPT_URL, {
+        method: 'POST',
+        body: JSON.stringify({ action: 'updatePrices', pin, prices: updated })
+      });
+      const data = await res.json();
+      setMsg(msg, data.message, data.status === 'success' ? 'ok' : 'err');
+      if (data.status === 'success') await loadPrices();
+    } catch (e) {
+      setMsg(msg, '❌ حدث خطأ في الاتصال.', 'err');
+    }
+    btn.disabled = false;
+  }
+
+  async function addCustody() {
+    const pin = document.getElementById('adminPin').value;
+    const driverName = document.getElementById('custodyDriver').value.trim();
+    const amount = parseFloat(normalizeNumber(document.getElementById('custodyAmount').value));
+    const note = document.getElementById('custodyNote').value.trim();
+    const msg = document.getElementById('adminMsg');
+
+    if (!pin) { setMsg(msg, 'أدخل الرقم السري أولاً', 'err'); return; }
+    if (!driverName || !amount || amount <= 0) {
+      setMsg(msg, 'أدخل اسم السواق ومبلغ العهدة بشكل صحيح.', 'err');
+      return;
+    }
+
+    const btn = document.getElementById('custodyBtn');
+    btn.disabled = true;
+    setMsg(msg, 'جاري تسجيل العهدة...', 'info');
+
+    try {
+      const res = await fetch(SCRIPT_URL, {
+        method: 'POST',
+        body: JSON.stringify({ action: 'addCustody', pin, driverName, amount, note })
+      });
+      const data = await res.json();
+      setMsg(msg, data.message, data.status === 'success' ? 'ok' : 'err');
+      if (data.status === 'success') {
+        document.getElementById('custodyAmount').value = '';
+        document.getElementById('custodyNote').value = '';
+        await loadTodayCustody();
+      }
+    } catch (e) {
+      setMsg(msg, '❌ حدث خطأ في الاتصال.', 'err');
+    }
+    btn.disabled = false;
+  }
+
+  async function loadTodayCustody() {
+    const pin = document.getElementById('adminPin').value;
+    const msg = document.getElementById('adminMsg');
+    const box = document.getElementById('custodyList');
+    if (!pin) { setMsg(msg, 'أدخل الرقم السري أولاً', 'err'); return; }
+
+    try {
+      const res = await fetch(SCRIPT_URL, {
+        method: 'POST',
+        body: JSON.stringify({ action: 'getTodayCustody', pin })
+      });
+      const data = await res.json();
+      if (data.status !== 'success') {
+        setMsg(msg, data.message, 'err');
+        return;
+      }
+      if (!data.items.length) {
+        box.innerHTML = '<div style="color:#6e6265;margin-top:6px;">لا توجد عهد مسجلة اليوم.</div>';
+        return;
+      }
+      box.innerHTML = data.items.map(it =>
+        `<div class="custody-item"><span>${it.driverName} ${it.note ? '(' + it.note + ')' : ''}</span><strong>${it.amount} جنيه</strong></div>`
+      ).join('') + `<div class="custody-total">إجمالي العهد اليوم: ${data.total} جنيه</div>`;
+    } catch (e) {
+      setMsg(msg, '❌ تعذر جلب عهد اليوم.', 'err');
+    }
+  }
+
+  async function sendExcelNow() {
+    const pin = document.getElementById('adminPin').value;
+    const email = document.getElementById('reportEmail').value.trim();
+    const msg = document.getElementById('adminMsg');
+    if (!pin) { setMsg(msg, 'أدخل الرقم السري أولاً', 'err'); return; }
+
+    const btn = document.getElementById('sendReportBtn');
+    btn.disabled = true;
+    setMsg(msg, 'جاري تجهيز وإرسال ملف الإكسل...', 'info');
+
+    try {
+      const res = await fetch(SCRIPT_URL, {
+        method: 'POST',
+        body: JSON.stringify({ action: 'sendReport', pin, email })
+      });
+      const data = await res.json();
+      setMsg(msg, data.message, data.status === 'success' ? 'ok' : 'err');
+    } catch (e) {
+      setMsg(msg, '❌ حدث خطأ في الاتصال.', 'err');
+    }
+    btn.disabled = false;
+  }
+
+  function switchTab(tab) {
+    document.getElementById('driverTab').classList.toggle('hidden', tab !== 'driver');
+    document.getElementById('adminTab').classList.toggle('hidden', tab !== 'admin');
+    const btns = document.querySelectorAll('.tab-btn');
+    btns[0].classList.toggle('active', tab === 'driver');
+    btns[1].classList.toggle('active', tab === 'admin');
+  }
+
+  loadDriverPrefs();
+  loadPrices();
+</script>
+
+</body>
+</html>
